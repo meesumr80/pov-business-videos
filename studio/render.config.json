@@ -1,3 +1,4 @@
 {
-  "EP01-Laundromat": { "audio": "../Episodes/01_Laundromat/audio/voiceover.wav" }
+  "EP01-Laundromat": { "audio": "../Episodes/01_Laundromat/audio/voiceover.wav" },
+  "EP02-FoodTruck": { "audio": "../Episodes/02_Food_Truck/audio/2.wav" }
 }

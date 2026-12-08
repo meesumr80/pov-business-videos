@@ -254,7 +254,8 @@ export const MapPin: React.FC<{
 };
 
 /** City letter with a stamp. */
-export const Letter: React.FC<{ at?: number; x: number; y: number; title: string; stamp: string; stampAt: number }> = ({
+export const Letter: React.FC<{ at?: number; x: number; y: number; title: string; stamp: string; stampAt: number; from?: string }> = ({
+  from = "CITY WATER DEPARTMENT",
   at = 0,
   x,
   y,
@@ -286,7 +287,7 @@ export const Letter: React.FC<{ at?: number; x: number; y: number; title: string
         color: colors.ink,
       }}
     >
-      <div style={{ fontWeight: 700, fontSize: 40 }}>CITY WATER DEPARTMENT</div>
+      <div style={{ fontWeight: 700, fontSize: 40 }}>{from}</div>
       <div style={{ height: 6, background: colors.blue, margin: "14px 0 30px" }} />
       <div style={{ fontWeight: 700, fontSize: 46 }}>{title}</div>
       {[0, 1, 2, 3, 4, 5].map((i) => (

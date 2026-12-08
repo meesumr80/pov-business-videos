@@ -8,7 +8,7 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /* ---------------- textures ---------------- */
 
-const useChecker = (a: string, b: string, repeat: [number, number]) =>
+export const useChecker = (a: string, b: string, repeat: [number, number]) =>
   useCanvasTex(`checker-${a}-${b}`, 256, 256, (g) => {
     g.fillStyle = a;
     g.fillRect(0, 0, 256, 256);
@@ -22,7 +22,7 @@ const useChecker = (a: string, b: string, repeat: [number, number]) =>
     g.strokeRect(128, 128, 128, 128);
   }, repeat);
 
-const usePlanks = (c: string, repeat: [number, number]) =>
+export const usePlanks = (c: string, repeat: [number, number]) =>
   useCanvasTex(`planks-${c}`, 512, 512, (g) => {
     g.fillStyle = c;
     g.fillRect(0, 0, 512, 512);
@@ -36,7 +36,7 @@ const usePlanks = (c: string, repeat: [number, number]) =>
     }
   }, repeat);
 
-const useBrick = (c: string, repeat: [number, number]) =>
+export const useBrick = (c: string, repeat: [number, number]) =>
   useCanvasTex(`brick-${c}`, 512, 512, (g) => {
     g.fillStyle = "#d9cfc0";
     g.fillRect(0, 0, 512, 512);
@@ -52,7 +52,7 @@ const useBrick = (c: string, repeat: [number, number]) =>
     g.globalAlpha = 1;
   }, repeat);
 
-const useSiding = (c: string, repeat: [number, number]) =>
+export const useSiding = (c: string, repeat: [number, number]) =>
   useCanvasTex(`siding-${c}`, 256, 256, (g) => {
     g.fillStyle = c;
     g.fillRect(0, 0, 256, 256);
@@ -64,7 +64,7 @@ const useSiding = (c: string, repeat: [number, number]) =>
     }
   }, repeat);
 
-const useCityNight = () =>
+export const useCityNight = () =>
   useCanvasTex("citynight", 512, 384, (g) => {
     const grd = g.createLinearGradient(0, 0, 0, 384);
     grd.addColorStop(0, "#0b1430");
@@ -123,7 +123,7 @@ export const Lamp: React.FC<{ p: V3; on?: boolean; c?: string }> = ({ p, on = tr
   </group>
 );
 
-const Basket: React.FC<{ p: V3; c?: string; seed?: number }> = ({ p, c = "#e8eef2", seed = 1 }) => (
+export const Basket: React.FC<{ p: V3; c?: string; seed?: number }> = ({ p, c = "#e8eef2", seed = 1 }) => (
   <group position={p}>
     <Cy p={[0, 0.28, 0]} r={0.42} r2={0.48} h={0.56} c={c} />
     {[0, 1, 2, 3].map((i) => (
@@ -132,14 +132,14 @@ const Basket: React.FC<{ p: V3; c?: string; seed?: number }> = ({ p, c = "#e8eef
   </group>
 );
 
-const CardBox: React.FC<{ p: V3; s?: V3; rot?: number; seed?: number }> = ({ p, s = [0.8, 0.6, 0.6], rot = 0, seed = 0 }) => (
+export const CardBox: React.FC<{ p: V3; s?: V3; rot?: number; seed?: number }> = ({ p, s = [0.8, 0.6, 0.6], rot = 0, seed = 0 }) => (
   <group position={p} rotation={[0, rot, 0]}>
     <B p={[0, s[1] / 2, 0]} s={s} c={["#c99a62", "#b98a55", "#d4a873"][seed % 3]} />
     <B p={[0, s[1] + 0.005, 0]} s={[0.12, 0.01, s[2] + 0.01]} c="#e8d9b8" shadow={false} />
   </group>
 );
 
-const Chair: React.FC<{ p: V3; rot?: number; c?: string }> = ({ p, rot = 0, c = "#3d7ea6" }) => (
+export const Chair: React.FC<{ p: V3; rot?: number; c?: string }> = ({ p, rot = 0, c = "#3d7ea6" }) => (
   <group position={p} rotation={[0, rot, 0]}>
     <B p={[0, 0.5, 0]} s={[0.55, 0.06, 0.55]} c={c} />
     <B p={[0, 0.85, -0.25]} s={[0.55, 0.6, 0.06]} c={c} />
@@ -154,7 +154,7 @@ const Chair: React.FC<{ p: V3; rot?: number; c?: string }> = ({ p, rot = 0, c = 
   </group>
 );
 
-const Table: React.FC<{ p: V3; s: [number, number]; h?: number; c?: string; cloth?: string }> = ({ p, s, h = 0.85, c = "#9a6b45", cloth }) => (
+export const Table: React.FC<{ p: V3; s: [number, number]; h?: number; c?: string; cloth?: string }> = ({ p, s, h = 0.85, c = "#9a6b45", cloth }) => (
   <group position={p}>
     <B p={[0, h, 0]} s={[s[0], 0.08, s[1]]} c={cloth ?? c} />
     {cloth ? <B p={[0, h - 0.15, 0]} s={[s[0] + 0.02, 0.3, s[1] + 0.02]} c={cloth} /> : null}
@@ -169,7 +169,7 @@ const Table: React.FC<{ p: V3; s: [number, number]; h?: number; c?: string; clot
   </group>
 );
 
-const Clock: React.FC<{ p: V3 }> = ({ p }) => {
+export const Clock: React.FC<{ p: V3 }> = ({ p }) => {
   const f = useCurrentFrame();
   return (
     <group position={p}>
@@ -181,7 +181,7 @@ const Clock: React.FC<{ p: V3 }> = ({ p }) => {
   );
 };
 
-const Tube: React.FC<{ p: V3; on?: boolean; w?: number }> = ({ p, on = true, w = 2.4 }) => (
+export const Tube: React.FC<{ p: V3; on?: boolean; w?: number }> = ({ p, on = true, w = 2.4 }) => (
   <group position={p}>
     {on ? <Beam p={[0, -0.1, 0]} r={2.4} h={p[1] - 0.1} opacity={0.05} /> : null}
     <B s={[w, 0.08, 0.3]} c="#8a8f94" shadow={false} />
@@ -541,7 +541,13 @@ export const BreakRoom: React.FC = () => {
   );
 };
 
-export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers?: boolean }> = ({ state = "closed", flyers }) => {
+export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers?: boolean; name?: string; washers?: boolean; signColor?: string }> = ({
+  state = "closed",
+  flyers,
+  name = "LAUNDROMAT",
+  washers = true,
+  signColor = "#e3a72f",
+}) => {
   const brick = useBrick("#b5654a", [3, 2]);
   const brick2 = useBrick("#8f6f9a", [2, 2]);
   const awn = useCanvasTex("awning", 256, 64, (g) => {
@@ -575,12 +581,20 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
               <planeGeometry args={[6.4, 2.8]} />
               <M color={night ? "#ffe6a8" : "#cfe6ee"} emissive={night ? "#ffcf7a" : "#9fc9d8"} emissiveIntensity={night ? 0.9 : 0.25} />
             </mesh>
-            {[-3.2, -1.8, -0.4, 1.0].map((x) => (
-              <group key={x} position={[x, 0.4, 0.37]}>
-                <B p={[0, 0.55, 0]} s={[1.0, 1.1, 0.02]} c="#f5f3ee" shadow={false} />
-                <Disc p={[0, 0.5, 0.02]} r={0.3} c="#3b4a57" />
-              </group>
-            ))}
+            {washers
+              ? [-3.2, -1.8, -0.4, 1.0].map((x) => (
+                  <group key={x} position={[x, 0.4, 0.37]}>
+                    <B p={[0, 0.55, 0]} s={[1.0, 1.1, 0.02]} c="#f5f3ee" shadow={false} />
+                    <Disc p={[0, 0.5, 0.02]} r={0.3} c="#3b4a57" />
+                  </group>
+                ))
+              : [-3.0, -0.8, 1.4].map((x) => (
+                  <group key={x} position={[x, 0.3, 0.37]}>
+                    <B p={[0, 0.55, 0]} s={[1.2, 0.08, 0.02]} c="#8a5a3a" shadow={false} />
+                    <B p={[-0.5, 0.3, 0]} s={[0.25, 0.5, 0.02]} c="#c94a3d" shadow={false} />
+                    <B p={[0.5, 0.3, 0]} s={[0.25, 0.5, 0.02]} c="#c94a3d" shadow={false} />
+                  </group>
+                ))}
           </>
         ) : (
           <>
@@ -603,7 +617,7 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
           <boxGeometry args={[9.4, 0.08, 1.3]} />
           <M map={awn} />
         </mesh>
-        <Sign text="LAUNDROMAT" p={[0, 4.75, 0.32]} size={[6.2, 1.05]} bg="#e3a72f" fg="#2b2118" border="#2b2118" glow={night} />
+        <Sign text={name} p={[0, 4.75, 0.32]} size={[6.2, 1.05]} bg={signColor} fg="#2b2118" border="#2b2118" glow={night} />
         {[-3, 0, 3].map((x) => (
           <B key={x} p={[x, 5.85, 0.31]} s={[1.6, 0.6, 0.05]} c={night ? "#ffd77a" : "#8fb5c7"} emissive={night ? "#ffcf7a" : undefined} ei={0.6} shadow={false} />
         ))}
@@ -746,7 +760,7 @@ export const Porch: React.FC = () => {
   );
 };
 
-export const BackOffice: React.FC<{ safeOpen?: number }> = ({ safeOpen }) => {
+export const BackOffice: React.FC<{ safeOpen?: number; safeLabel?: string }> = ({ safeOpen, safeLabel = "DO NOT" }) => {
   const f = useCurrentFrame();
   const wood = usePlanks("#6b5a48", [3, 3]);
   const door = safeOpen !== undefined ? interpolate(f, [safeOpen, safeOpen + 15], [0, -1.6], { ...clamp, easing: Easing.out(Easing.cubic) }) : 0;
@@ -789,7 +803,7 @@ export const BackOffice: React.FC<{ safeOpen?: number }> = ({ safeOpen }) => {
         <group position={[-0.62, 0.65, 0.56]} rotation={[0, door, 0]}>
           <B p={[0.62, 0, 0]} s={[1.2, 1.2, 0.06]} c="#4a525a" metal={0.4} rough={0.5} />
           <Cy p={[0.85, 0.1, 0.05]} rot={[PI / 2, 0, 0]} r={0.16} h={0.06} c="#b8c2cc" metal={0.6} />
-          <Sign text="DO NOT" p={[0.62, -0.3, 0.04]} size={[0.9, 0.3]} bg="#c94a3d" fg="#fdf6e3" />
+          <Sign text={safeLabel} p={[0.62, -0.3, 0.04]} size={[0.9, 0.3]} bg="#c94a3d" fg="#fdf6e3" />
         </group>
         {safeOpen !== undefined ? (
           <>

@@ -10,11 +10,13 @@ type Look = {
   sleeve: string;
   pants: string;
   shoes: string;
-  hat?: "beanie" | "cap";
+  hat?: "beanie" | "cap" | "wrap" | "hardhat" | "paper";
   hatColor?: string;
   hair?: "short" | "bun" | "long" | "curly" | "bald";
   hairColor?: string;
   stripes?: boolean; // hi-vis vest stripes
+  bandana?: string; // scarf around the neck
+  patch?: string; // small chest badge colour
   collar?: string;
   glasses?: boolean;
   mustache?: string;
@@ -47,6 +49,17 @@ export const CAST3D: Record<string, Look> = {
   relative1: { skin: "#e7b98c", top: "#a0522d", sleeve: "#a0522d", pants: "#3d3a35", shoes: "#2b2118", hair: "short", hairColor: "#bdb6aa", size: 0.98 },
   relative2: { skin: "#d9a57a", top: "#6c8ebf", sleeve: "#6c8ebf", pants: "#3a3d4a", shoes: "#3a2b20", hair: "long", hairColor: "#6b4a2b", size: 0.95 },
   stranger1: { skin: "#b5835a", top: "#d4a24c", sleeve: "#d4a24c", pants: "#3c4250", shoes: "#2b2118", hair: "curly", hairColor: "#1c140f" },
+  youCook: { skin: "", top: "#f3efe6", sleeve: "#f3efe6", pants: "#2e3d5a", shoes: "#2b2118", hat: "beanie", hatColor: "#e3a72f", apron: "#26232a" },
+  youTruck: { skin: "", top: "#f7f4ee", sleeve: "#f7f4ee", pants: "#2e3d5a", shoes: "#2b2118", hat: "beanie", hatColor: "#e3a72f", bandana: "#c8372d", patch: "#e3a72f" },
+  dad: { skin: "", top: "#24365c", sleeve: "#24365c", pants: "#3d3a35", shoes: "#2b2118", hair: "short", hairColor: "#b9b4aa", mustache: "#a9a49a", collar: "#1b2944", patch: "#c94a3d", size: 1.03 },
+  mom: { skin: "", top: "#b0587a", sleeve: "#b0587a", pants: "#3d3445", shoes: "#3a2b20", hair: "bun", hairColor: "#2a1a14", apron: "#f4d9a8", size: 0.95 },
+  nico: { skin: "", top: "#7d8288", sleeve: "#7d8288", pants: "#6d7278", shoes: "#2b2118", hair: "short", hairColor: "#2a2420", patch: "#3b3f45" },
+  grace: { skin: "", top: "#2f7d5b", sleeve: "#2f7d5b", pants: "#3a3040", shoes: "#3a2b20", hat: "wrap", hatColor: "#e8742c", apron: "#f6f2e8", size: 0.97 },
+  jun: { skin: "", top: "#3a3f4a", sleeve: "#3a3f4a", pants: "#2a2d33", shoes: "#1a1a1a", hair: "short", hairColor: "#141018", bandana: "#c8372d", apron: "#f2ede2" },
+  bigLou: { skin: "", top: "#f28a1e", sleeve: "#5f6b78", pants: "#3a4658", shoes: "#4a3a2a", hat: "hardhat", hatColor: "#f2c12e", stripes: true, size: 1.12, wide: 1.4 },
+  dinerOwner: { skin: "", top: "#f4f1ea", sleeve: "#f4f1ea", pants: "#5a5f66", shoes: "#2b2118", hat: "paper", hatColor: "#ffffff", apron: "#e9e4d8", size: 0.97 },
+  stranger3: { skin: "", top: "#4b6fa8", sleeve: "#4b6fa8", pants: "#3a3530", shoes: "#2b2118", hat: "cap", hatColor: "#c94a3d" },
+  stranger4: { skin: "", top: "#9a5ab0", sleeve: "#9a5ab0", pants: "#2d3340", shoes: "#2b2118", hair: "long", hairColor: "#7a4a2a", size: 0.95 },
   stranger2: { skin: "#f2cfa8", top: "#5b8f8a", sleeve: "#5b8f8a", pants: "#4a3f3a", shoes: "#2b2118", hair: "short", hairColor: "#c79a52", size: 0.97 },
 };
 
@@ -70,6 +83,7 @@ export type ToonProps = {
   seed?: number;
   sit?: boolean;
   jump?: number[];
+  holds?: "letter" | "card" | "wrench" | "marker" | "keys" | "burger" | "phone" | "spatula";
 };
 
 /** A round-headed 3D toy character. Feet on y=0. About 2.6 units tall. */
@@ -91,6 +105,7 @@ export const Toon: React.FC<ToonProps> = ({
   seed = 0,
   sit,
   jump = [],
+  holds,
 }) => {
   const f = useCurrentFrame();
   const L = CAST3D[who] ?? CAST3D.you;
@@ -185,6 +200,9 @@ export const Toon: React.FC<ToonProps> = ({
             <B p={[0, 1.15, 0.36]} s={[0.12, 0.6, 0.08]} c={L.sleeve} />
           </>
         ) : null}
+        {L.bandana ? <Torus p={[0, 1.52, 0]} rot={[Math.PI / 2 - 0.15, 0, 0]} r={0.27} tube={0.085} c={L.bandana} /> : null}
+        {L.bandana ? <B p={[0, 1.38, 0.3]} rot={[0.3, 0, Math.PI / 4]} s={[0.2, 0.2, 0.05]} c={L.bandana} /> : null}
+        {L.patch ? <Disc p={[0.17, 1.18, L.apron ? 0.4 : 0.352]} r={0.075} c={L.patch} /> : null}
         {L.collar ? <Torus p={[0, 1.55, 0]} rot={[Math.PI / 2, 0, 0]} r={0.27} tube={0.06} c={L.collar} /> : null}
         {L.apron ? <B p={[0, 0.98, 0.34]} s={[0.56, 0.62, 0.1]} c={L.apron} /> : null}
 
@@ -197,6 +215,7 @@ export const Toon: React.FC<ToonProps> = ({
             <group key={side} position={[side * 0.44, 1.42, 0]} rotation={[xr + swingA, 0, side * zr]}>
               <Cap p={[0, -0.3, 0]} r={0.095} len={0.4} c={L.sleeve} />
               <Sp p={[0, -0.6, 0]} r={0.12} c={HEAD} emissive="#fff6e6" ei={0.38} />
+              {side > 0 && holds ? <Held what={holds} /> : null}
             </group>
           );
         })}
@@ -323,6 +342,39 @@ const Hair: React.FC<{ L: Look }> = ({ L }) => {
       </group>
     );
   }
+  if (L.hat === "wrap") {
+    const c = L.hatColor ?? "#e8742c";
+    return (
+      <group rotation={[-0.25, 0, 0]}>
+        <Sp p={[0, 0.18, -0.05]} r={0.62} sc={[1.02, 0.75, 1.02]} c={c} />
+        <Sp p={[0.05, 0.62, -0.1]} r={0.3} sc={[1.3, 0.8, 1]} c="#3f9a5c" />
+        <Torus p={[0, 0.05, 0.02]} rot={[Math.PI / 2 + 0.2, 0, 0]} r={0.6} tube={0.05} c="#3f9a5c" />
+        <Sp p={[-0.6, -0.25, 0.08]} r={0.05} c="#e3b52f" emissive="#e3b52f" ei={0.3} shadow={false} />
+        <Sp p={[0.6, -0.25, 0.08]} r={0.05} c="#e3b52f" emissive="#e3b52f" ei={0.3} shadow={false} />
+      </group>
+    );
+  }
+  if (L.hat === "hardhat") {
+    const c = L.hatColor ?? "#f2c12e";
+    return (
+      <group rotation={[-0.12, 0, 0]}>
+        <mesh>
+          <sphereGeometry args={[0.63, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.45]} />
+          <Mat c={c} />
+        </mesh>
+        <Cy p={[0, 0.1, 0.05]} r={0.78} r2={0.74} h={0.06} c={c} />
+        <B p={[0, 0.5, 0]} s={[0.1, 0.12, 1.0]} c={c} />
+      </group>
+    );
+  }
+  if (L.hat === "paper") {
+    return (
+      <group>
+        <Cy p={[0, 0.48, 0]} r={0.5} r2={0.42} h={0.32} c="#ffffff" />
+        <B p={[0, 0.5, 0.42]} s={[0.5, 0.1, 0.02]} c="#c94a3d" shadow={false} />
+      </group>
+    );
+  }
   if (L.hat === "cap") {
     const c = L.hatColor ?? "#2a5e3d";
     return (
@@ -367,3 +419,52 @@ export const Stool: React.FC<{ p: V3; c?: string }> = ({ p, c = "#8a6a4a" }) => 
     <Cy p={[0, 0.25, 0]} r={0.06} h={0.5} c="#555" />
   </group>
 );
+
+/** Small prop in the right hand. */
+const Held: React.FC<{ what: NonNullable<ToonProps["holds"]> }> = ({ what }) => {
+  switch (what) {
+    case "letter":
+      return <B p={[0, -0.72, 0.12]} rot={[0.2, 0, 0.1]} s={[0.36, 0.48, 0.015]} c="#fbf8f0" />;
+    case "card":
+      return (
+        <group position={[0, -0.85, 0.08]}>
+          <B p={[0, -0.1, 0]} s={[0.04, 0.4, 0.04]} c="#6b4a33" />
+          <B p={[0, 0.22, 0]} s={[0.5, 0.4, 0.03]} c="#fdf6e3" />
+          <B p={[0, 0.22, 0.02]} s={[0.24, 0.24, 0.01]} c="#c94a3d" shadow={false} />
+        </group>
+      );
+    case "wrench":
+      return (
+        <group position={[0, -0.78, 0.08]} rotation={[0, 0, 0.3]}>
+          <B s={[0.07, 0.5, 0.04]} c="#9aa4ae" />
+          <Torus p={[0, 0.28, 0]} r={0.07} tube={0.03} c="#9aa4ae" />
+        </group>
+      );
+    case "marker":
+      return <Cy p={[0, -0.7, 0.1]} rot={[0.6, 0, 0]} r={0.035} h={0.3} c="#c94a3d" />;
+    case "keys":
+      return (
+        <group position={[0, -0.75, 0.1]}>
+          <Torus r={0.06} tube={0.015} c="#e3b52f" />
+          <B p={[0.02, -0.1, 0]} s={[0.04, 0.16, 0.02]} c="#e3b52f" />
+        </group>
+      );
+    case "burger":
+      return (
+        <group position={[0, -0.72, 0.14]}>
+          <Sp p={[0, 0.06, 0]} r={0.13} sc={[1, 0.55, 1]} c="#d9963e" />
+          <Cy p={[0, -0.01, 0]} r={0.13} h={0.05} c="#6b3a22" />
+          <Cy p={[0, -0.05, 0]} r={0.12} h={0.03} c="#d9963e" />
+        </group>
+      );
+    case "phone":
+      return <B p={[0, -0.72, 0.1]} rot={[0.4, 0, 0]} s={[0.18, 0.32, 0.03]} c="#26232a" />;
+    case "spatula":
+      return (
+        <group position={[0, -0.8, 0.1]} rotation={[0.5, 0, 0]}>
+          <B s={[0.04, 0.4, 0.03]} c="#3a2b20" />
+          <B p={[0, -0.27, 0]} s={[0.18, 0.16, 0.015]} c="#b8c2cc" />
+        </group>
+      );
+  }
+};
