@@ -69,7 +69,7 @@ const lotLayers = (kind: LotKind, time: "day" | "night" | "dusk" | "rain", truck
 
 const desk = (page: React.ReactNode, night = true): Layer[] => [
   { d: 0.6, node: <DeskTop id="desk" night={night} /> },
-  { d: 1, node: page },
+  { d: 1, node: <g transform="translate(960 540) scale(0.8) translate(-960 -540)">{page}</g> },
 ];
 
 const kitchen = (cast: React.ReactNode, calendar: React.ReactNode, table = false): Layer[] => [
@@ -306,7 +306,7 @@ export const Ep02Story: React.FC = () => {
           kitchen(<Doll who="youCook" x={1180} y={1080} scale={0.9} view="front" expr="neutral" exprAt={[{ at: r(26.0), expr: "happy" }]} nods={[r(25.2)]} holds="letter" arm="hold" />, <CAL x={1440} y={330} s={0.62} />)
         }
       >
-        {(r) => <Title lines={[{ at: r(26.3), text: "Tomorrow, you start." }]} y={700} size={84} />}
+        {(r) => <Title lines={[{ at: r(26.3), text: "Tomorrow, you start." }]} y={170} size={84} />}
       </Scene>
 
       {/* ============ 2. The old job + the choice ============ */}
@@ -456,9 +456,9 @@ export const Ep02Story: React.FC = () => {
         layers={(r) =>
           kitchen(
             <g>
-              <Doll who="mom" x={560} y={1150} scale={0.82} sit view="front" expr="worried" look={0.4} seed={1} />
-              <Doll who="dad" x={960} y={1150} scale={0.86} sit view="front" expr="neutral" exprAt={[{ at: r(99.4), expr: "smug" }]} seed={2} />
-              <Doll who="youCook" x={1360} y={1150} scale={0.84} sit view="front" expr="happy" exprAt={[{ at: r(96.4), expr: "neutral" }, { at: r(100.3), expr: "sad" }]} look={-0.5} seed={3} />
+              <Doll who="mom" x={560} y={900} scale={0.82} sit view="front" expr="worried" look={0.4} seed={1} />
+              <Doll who="dad" x={960} y={900} scale={0.86} sit view="front" expr="neutral" exprAt={[{ at: r(99.4), expr: "smug" }]} seed={2} />
+              <Doll who="youCook" x={1360} y={900} scale={0.84} sit view="front" expr="happy" exprAt={[{ at: r(96.4), expr: "neutral" }, { at: r(100.3), expr: "sad" }]} look={-0.5} seed={3} />
             </g>,
             <CAL x={1440} y={330} s={0.62} />,
             true,
@@ -485,7 +485,7 @@ export const Ep02Story: React.FC = () => {
             ),
             blur: 0,
           },
-          { d: 0.55, glow: true, node: <Doll who="dad" x={1120} y={1160} scale={0.8} view="right" holds="marker" arm="up" armAt={[{ at: r(105.6), arm: "down" }]} seed={2} /> },
+          { d: 0.55, glow: true, node: <Doll who="dad" x={1120} y={980} scale={0.8} view="right" holds="marker" arm="up" armAt={[{ at: r(105.6), arm: "down" }]} seed={2} /> },
         ]}
       />
 
@@ -810,7 +810,7 @@ export const Ep02Story: React.FC = () => {
         cam={{ from: { x: 520, y: -160, z: 1.6 }, to: { x: 530, y: -170, z: 1.66 } }}
         layers={(r) => [
           { d: 0.4, blur: 0, node: <KitchenBack calendar={<CAL x={1440} y={330} s={0.62} circle={1} crossed={1} crossAt={r(289.6)} />} /> },
-          { d: 0.55, glow: true, node: <Doll who="dad" x={1120} y={1160} scale={0.8} view="right" holds="marker" arm="up" seed={2} /> },
+          { d: 0.55, glow: true, node: <Doll who="dad" x={1120} y={980} scale={0.8} view="right" holds="marker" arm="up" seed={2} /> },
         ]}
       />
 
@@ -903,7 +903,7 @@ export const Ep02Story: React.FC = () => {
               />
             ),
           },
-          { d: 0.55, glow: true, node: <Doll who="dad" x={1120} y={1160} scale={0.8} view="right" holds="marker" arm="down" armAt={[{ at: r(333.0), arm: "up" }, { at: r(334.4), arm: "down" }]} seed={2} /> },
+          { d: 0.55, glow: true, node: <Doll who="dad" x={1120} y={980} scale={0.8} view="right" holds="marker" arm="down" armAt={[{ at: r(333.0), arm: "up" }, { at: r(334.4), arm: "down" }]} seed={2} /> },
         ]}
       />
 
@@ -1109,7 +1109,7 @@ export const Ep02Story: React.FC = () => {
         cam={{ from: { z: 1.04 }, to: { z: 1.1, y: 20 } }}
         layers={(r) => [
           { d: 0.5, node: <TruckInsideBack id="ins1" /> },
-          { d: 1, glow: true, node: <Doll who="youTruck" x={760} y={1300} scale={1.05} view="back" holds="notebook" arm="hold" lookAt={[{ at: r(453.7), look: 0.5 }]} /> },
+          { d: 1, glow: true, node: <Doll who="youTruck" x={760} y={1080} scale={1.05} view="back" holds="notebook" arm="hold" lookAt={[{ at: r(453.7), look: 0.5 }]} /> },
           { d: 1.3, blur: 6, node: <TruckInsideFront /> },
         ]}
       >
@@ -1347,7 +1347,7 @@ export const Ep02Story: React.FC = () => {
               <Doll
                 who="dad"
                 x={900}
-                y={1200}
+                y={1000}
                 scale={0.95}
                 sit
                 view="front"
@@ -1408,7 +1408,7 @@ export const Ep02Story: React.FC = () => {
         cam={{ from: { z: 1.04 }, to: { z: 1.1 } }}
         layers={(r) => [
           { d: 0.5, node: <TruckInsideBack id="ins4" shutterAt={r(621.2)} /> },
-          { d: 1, glow: true, node: <Doll who="youLate" x={1250} y={1320} scale={1.05} view="back" arm="up" armAt={[{ at: r(622.4), arm: "down" }]} /> },
+          { d: 1, glow: true, node: <Doll who="youLate" x={1250} y={1080} scale={1.05} view="back" arm="up" armAt={[{ at: r(622.4), arm: "down" }]} /> },
           { d: 1.3, blur: 6, node: <TruckInsideFront /> },
         ]}
       >
@@ -1434,6 +1434,7 @@ export const Ep02Story: React.FC = () => {
         end={643.0}
         name="Question"
         grade="night"
+        focus={1.8}
         cam={{ from: { z: 1.0 }, to: { z: 1.08, y: -20 } }}
         layers={() => lotLayers("brewery", "night", { shutter: 0 }, null, "q")}
       >
