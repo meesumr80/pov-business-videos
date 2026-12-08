@@ -8,7 +8,7 @@ on:
         required: true
         default: "EP01-Laundromat"
       mode:
-        description: "full = whole video (16 parallel parts, joined) · stills = PNG frames for checking · range = one frame range"
+        description: "full = whole video (16 parts, one at a time, joined) · stills = PNG frames for checking · range = one frame range"
         required: true
         type: choice
         options: [full, stills, range]
@@ -17,6 +17,11 @@ on:
         description: "stills: frame list (e.g. 300,900,1500) · range: start-end (e.g. 0-899)"
         required: false
         default: ""
+
+# Only one render at a time on this repo, never stacked.
+concurrency:
+  group: render
+  cancel-in-progress: false
 
 env:
   COMP: ${{ github.event.inputs.composition }}
@@ -44,13 +49,14 @@ jobs:
             studio/out/*.mp4
           retention-days: 7
 
-  # ---------- full video: render 16 parts in parallel ----------
+  # ---------- full video: 16 parts, rendered ONE AT A TIME (gentle on shared runners) ----------
   part:
     if: github.event.inputs.mode == 'full'
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 340
     strategy:
       fail-fast: true
+      max-parallel: 1
       matrix:
         index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     defaults: { run: { working-directory: studio } }
