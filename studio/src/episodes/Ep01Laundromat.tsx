@@ -161,7 +161,6 @@ export const Ep01Laundromat: React.FC = () => {
         set={<Laundromat state="closed" sign4 sign4PeelAt={sec(95.3 - 89.5)} />}
         env="dim"
         cam={{ p: [-0.8, 1.7, 1.4], l: [-1.4, 1.0, -3.6], fov: 32, to: { p: [-1.0, 1.55, 0.6], l: [-1.5, 0.95, -3.6] } }}
-        cast={(r) => <Toon who="you" x={0.5} z={-2.75} scale={0.82} face={-0.5} expr="neutral" exprAt={[{ at: r(96.5), expr: "smug" }]} enterAt={r(94)} />}
       >
         {(r) => <Tag at={r(90.0)} x={1180} y={140} text="#4" size={80} />}
       </S>
@@ -484,11 +483,11 @@ export const Ep01Laundromat: React.FC = () => {
       >
         {(r) => (
           <>
-            <Tag at={r(329.4)} x={1300} y={200} text="FLYERS" size={56} />
-            <Tag at={r(330.8)} x={1500} y={320} text="A BENCH" bg={PAPER} size={56} rotate={3} />
-            <Tag at={r(332.2)} x={1300} y={440} text="FREE WI-FI" size={56} />
-            <Tag at={r(333.6)} x={1520} y={560} text="PHONE CHARGING" bg={PAPER} size={50} rotate={2} />
-            <Tag at={r(335.4)} x={1350} y={690} text="OPEN TILL MIDNIGHT" bg={GREEN} color={PAPER} size={56} />
+            <Tag at={r(329.4)} x={1560} y={330} text="FLYERS" size={56} />
+            <Tag at={r(330.8)} x={1600} y={440} text="A BENCH" bg={PAPER} size={56} rotate={3} />
+            <Tag at={r(332.2)} x={1540} y={550} text="FREE WI-FI" size={56} />
+            <Tag at={r(333.6)} x={1580} y={660} text="PHONE CHARGING" bg={PAPER} size={50} rotate={2} />
+            <Tag at={r(335.4)} x={1520} y={780} text="OPEN TILL MIDNIGHT" bg={GREEN} color={PAPER} size={56} />
           </>
         )}
       </S>

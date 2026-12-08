@@ -235,11 +235,6 @@ export const Washer3D: React.FC<{
         <circleGeometry args={[0.36, 40]} />
         <meshStandardMaterial color="#a9d7f0" transparent opacity={spin ? 0.25 : 0.45} roughness={0.1} metalness={0.2} />
       </mesh>
-      {/* glass highlight */}
-      <mesh position={[-0.12, 0.74, 0.565]} rotation={[0, 0, 0.6]}>
-        <planeGeometry args={[0.06, 0.32]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.5} />
-      </mesh>
       {n !== undefined ? <Sign text={String(n)} p={[0, 1.13, 0.556]} size={[0.32, 0.22]} bg="#2b2118" fg="#fdf6e3" /> : null}
       {broken ? <Sign text="X" p={[0.45, 1.05, 0.556]} size={[0.2, 0.2]} bg="#c94a3d" fg="#fff" /> : null}
     </group>
@@ -319,7 +314,7 @@ export const Laundromat: React.FC<{
         ),
       )}
       {sign4 ? (
-        <group position={[washerX(3) + peel * 0.4, 0.72 - peel * 0.68, -3.27 + peel * 0.5]} rotation={[-peel * 1.45, 0, -0.06 - peel * 0.9]}>
+        <group position={[washerX(3) + peel * 0.4, 0.72 - peel * 0.68, -3.12 + peel * 0.5]} rotation={[-peel * 1.45, 0, -0.06 - peel * 0.9]}>
           <Sign text="OUT OF ORDER" size={[1.05, 0.5]} bg="#d2a86a" fg="#2b2118" font={fonts.hand} />
           <B p={[-0.38, 0.24, 0.005]} rot={[0, 0, 0.3]} s={[0.25, 0.07, 0.005]} c="#f1e3b0" shadow={false} />
           <B p={[0.38, 0.24, 0.005]} rot={[0, 0, -0.3]} s={[0.25, 0.07, 0.005]} c="#f1e3b0" shadow={false} />
@@ -645,14 +640,6 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
       </group>
       <Cy p={[4.8, 0.45, 2.4]} r={0.18} h={0.7} c="#c94a3d" />
       {flyers ? <Sign text="FREE WI-FI · OPEN TILL MIDNIGHT" p={[5.6, 1.6, -1.85]} size={[2.4, 0.9]} bg="#fdf6e3" border="#2b2118" /> : null}
-      {/* parked car */}
-      <group position={[-1.5, 0, 6.4]}>
-        <B p={[0, 0.65, 0]} s={[3.6, 0.8, 1.6]} c="#3b6ea5" rough={0.35} />
-        <B p={[-0.2, 1.3, 0]} s={[2.0, 0.6, 1.5]} c="#9fc4dd" rough={0.2} />
-        {[-1.2, 1.2].map((x) =>
-          [-0.8, 0.8].map((z) => <Cy key={`${x}${z}`} p={[x, 0.35, z]} rot={[PI / 2, 0, 0]} r={0.35} h={0.25} c="#222" />),
-        )}
-      </group>
     </group>
   );
 };
@@ -736,13 +723,13 @@ export const Porch: React.FC = () => {
           <meshStandardMaterial color="#ffd98a" emissive="#ffc060" emissiveIntensity={0.7} />
         </mesh>
       </group>
-      {[-7.6, -4, 2, 5.6].map((x) => (
+      {[-7.6, -4.6, 4.6, 7.6].map((x) => (
         <group key={x}>
           <B p={[x, 2.4, 2.3]} s={[0.22, 4.0, 0.22]} c="#e9e2d0" />
         </group>
       ))}
-      {[-7.6, 2].map((x) => (
-        <B key={x} p={[x + 1.8, 1.25, 2.3]} s={[3.6, 0.1, 0.12]} c="#e9e2d0" />
+      {[-7.6, 4.6].map((x) => (
+        <B key={x} p={[x + 1.5, 1.25, 2.3]} s={[3.0, 0.1, 0.12]} c="#e9e2d0" />
       ))}
       <B p={[0, 4.45, -0.5]} s={[16, 0.2, 6.2]} c="#5a4a3a" shadow={false} />
       <Plant p={[1.0, 0.4, -2.6]} s={0.8} />
