@@ -49,7 +49,7 @@ export const CAST3D: Record<string, Look> = {
   relative1: { skin: "#e7b98c", top: "#a0522d", sleeve: "#a0522d", pants: "#3d3a35", shoes: "#2b2118", hair: "short", hairColor: "#bdb6aa", size: 0.98 },
   relative2: { skin: "#d9a57a", top: "#6c8ebf", sleeve: "#6c8ebf", pants: "#3a3d4a", shoes: "#3a2b20", hair: "long", hairColor: "#6b4a2b", size: 0.95 },
   stranger1: { skin: "#b5835a", top: "#d4a24c", sleeve: "#d4a24c", pants: "#3c4250", shoes: "#2b2118", hair: "curly", hairColor: "#1c140f" },
-  youCook: { skin: "", top: "#f3efe6", sleeve: "#f3efe6", pants: "#2e3d5a", shoes: "#2b2118", hat: "beanie", hatColor: "#e3a72f", apron: "#26232a" },
+  youCook: { skin: "", top: "#5f88b0", sleeve: "#5f88b0", pants: "#2e3d5a", shoes: "#2b2118", hat: "beanie", hatColor: "#e3a72f", apron: "#26232a" },
   youTruck: { skin: "", top: "#f7f4ee", sleeve: "#f7f4ee", pants: "#2e3d5a", shoes: "#2b2118", hat: "beanie", hatColor: "#e3a72f", bandana: "#c8372d", patch: "#e3a72f" },
   dad: { skin: "", top: "#24365c", sleeve: "#24365c", pants: "#3d3a35", shoes: "#2b2118", hair: "short", hairColor: "#b9b4aa", mustache: "#a9a49a", collar: "#1b2944", patch: "#c94a3d", size: 1.03 },
   mom: { skin: "", top: "#b0587a", sleeve: "#b0587a", pants: "#3d3445", shoes: "#3a2b20", hair: "bun", hairColor: "#2a1a14", apron: "#f4d9a8", size: 0.95 },

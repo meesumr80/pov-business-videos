@@ -133,7 +133,7 @@ export const Ep02FoodTruck: React.FC = () => {
         name="2 Diner fryer"
         set={<Diner />}
         env="warm"
-        cam={{ p: [2.6, 2.3, 4.8], l: [1.6, 1.5, -2.2], fov: 34, to: { p: [2.2, 2.0, 3.6], l: [1.5, 1.5, -2.2] } }}
+        cam={{ p: [1.6, 2.5, 9.0], l: [1.4, 1.5, -1.6], fov: 32, to: { p: [1.6, 2.3, 7.6], l: [1.4, 1.5, -1.6] } }}
         cast={(r) => (
           <>
             <Toon who="dinerOwner" x={3.6} z={-1.0} face={-0.5} expr="sad" seed={2} nods={[r(86.4)]} />
@@ -611,7 +611,7 @@ export const Ep02FoodTruck: React.FC = () => {
         name="6 Year 2 line"
         set={<Lot kind="brewery"><FoodTruck3D p={[0, 0, -2]} paint="mustard" lights /></Lot>}
         env="night"
-        cam={{ p: [6, 2.4, 9], l: [0.5, 1.8, -1], fov: 32, to: { p: [5, 2.4, 8], l: [0.5, 1.8, -1] } }}
+        cam={{ p: [7.5, 2.8, 12], l: [1.2, 1.8, -1], fov: 32, to: { p: [6.5, 2.7, 10.8], l: [1.2, 1.8, -1] } }}
         cast={(r) => (
           <>
             <Cook expr="tired" />
@@ -619,8 +619,8 @@ export const Ep02FoodTruck: React.FC = () => {
               <Toon
                 key={i}
                 who={["stranger1", "stranger2", "stranger3", "stranger4", "stranger1", "stranger3"][i]}
-                x={0.2 + i * 0.9}
-                z={1.0 + i * 0.75}
+                x={0.4 + i * 0.85}
+                z={0.9 + i * 0.35}
                 face={PI - 0.6}
                 seed={i + 11}
                 exitAt={i >= 4 ? r(381.4) + i * 4 : undefined}
@@ -975,10 +975,10 @@ export const Ep02FoodTruck: React.FC = () => {
         set={<Lot kind="brewery" />}
         env="night"
         blur={4.5}
-        cam={{ p: [-4.8, 1.9, 8.4], l: [-4.8, 1.3, 3.6], fov: 32, to: { p: [-4.8, 1.8, 7.4], l: [-4.8, 1.3, 3.6] } }}
+        cam={{ p: [-5.0, 2.4, 10.5], l: [-6.4, 1.3, 2.9], fov: 30, to: { p: [-5.4, 2.2, 9.2], l: [-6.4, 1.3, 2.9] } }}
         cast={(r) => (
           <>
-            <Toon who="dad" x={-5.4} z={3.0} y={-0.4} sit face={0.2} expr="neutral" holds="burger" exprAt={[{ at: r(600.8), expr: "happy" }]} nods={[r(600.8)]} />
+            <Toon who="dad" x={-6.5} z={2.8} y={-0.35} sit face={0.15} expr="neutral" holds="burger" exprAt={[{ at: r(600.8), expr: "happy" }]} nods={[r(600.8)]} />
           </>
         )}
       >
@@ -991,7 +991,7 @@ export const Ep02FoodTruck: React.FC = () => {
         name="9 Fryer"
         set={<TruckInterior />}
         env="night"
-        cam={{ p: [-1.6, 1.9, 0.6], l: [-2.6, 1.0, -1.3], fov: 34, to: { p: [-1.9, 1.7, 0.1], l: [-2.6, 1.0, -1.3] } }}
+        cam={{ p: [-1.2, 2.4, 2.2], l: [-2.6, 1.3, -1.3], fov: 32, to: { p: [-1.6, 2.2, 1.4], l: [-2.6, 1.3, -1.3] } }}
       >
         {(r) => <Tag at={r(606.5)} x={1450} y={180} text="Still dented. Still working." bg={PAPER} size={46} />}
       </S>
@@ -1027,8 +1027,8 @@ export const Ep02FoodTruck: React.FC = () => {
         name="9 Shutter"
         set={<TruckInterior shutterDownAt={sec(621.6 - 620.9)} />}
         env="night"
-        cam={{ p: [0, 2.4, 3.8], l: [0, 2.3, -2], fov: 34, to: { p: [0, 2.4, 3.2], l: [0, 2.3, -2] } }}
-        cast={() => <Toon who="youLate" x={0.4} z={0.6} face={PI} expr="happy" />}
+        cam={{ p: [-0.4, 2.6, 5.2], l: [0, 2.3, -2], fov: 34, to: { p: [-0.3, 2.6, 4.4], l: [0, 2.3, -2] } }}
+        cast={() => <Toon who="youLate" x={1.1} z={-0.7} face={PI + 0.3} expr="happy" />}
       >
         {(r) => <Tag at={r(622.6)} x={960} y={880} text="“Are you still open?”" bg={PAPER} size={50} />}
       </S>
@@ -1252,7 +1252,7 @@ const PlateCost: React.FC<{ r: Rel }> = ({ r }) => {
 
 const BreakEven: React.FC<{ r: Rel }> = ({ r }) => (
   <AbsoluteFill>
-    <Card at={r(192.7)} x={160} y={90} w={1600} rotate={-0.5}>
+    <Card at={r(192.7)} x={160} y={90} w={1600} h={900} rotate={-0.5}>
       <div style={{ fontWeight: 700, fontSize: 54 }}>2 · BREAK-EVEN</div>
       <div style={{ display: "flex", gap: 40, marginTop: 10 }}>
         <Tag at={r(194.2)} x={420} y={50} text="Kitchen · insurance · permits · propane · fees" bg={PAPER} size={36} rotate={0} exitAt={r(197.9)} />

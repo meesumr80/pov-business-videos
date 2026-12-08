@@ -573,7 +573,7 @@ export const TruckInterior: React.FC<{ shutterDownAt?: number }> = ({ shutterDow
         <Cy key={i} p={[2.3 + i * 0.7, 1.09, -1.3]} r={0.2} h={0.06} c="#6b3a22" />
       ))}
       <Fryer3D p={[-2.6, 1.0, -1.3]} rotY={0.25} />
-      <pointLight position={[-2.4, 2.2, -0.4]} color="#ffcf87" intensity={10} distance={6} decay={1.5} />
+      <pointLight position={[-2.4, 2.2, -0.4]} color="#ffcf87" intensity={4} distance={6} decay={1.5} />
       <pointLight position={[0, 2.4, -3.5]} color="#ffcf87" intensity={6} distance={6} decay={1.5} />
     </group>
   );
