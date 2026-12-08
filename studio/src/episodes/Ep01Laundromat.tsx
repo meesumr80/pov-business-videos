@@ -192,7 +192,7 @@ export const Ep01Laundromat: React.FC = () => {
             <Toon who="relative1" x={-3.3} z={-0.5} y={-0.2} sit face={0.25} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={1} />
             <Toon who="relative2" x={-1.7} z={-0.5} y={-0.2} sit face={0.2} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={2} />
             <Toon who="maya" x={-0.1} z={-0.5} y={-0.2} sit face={0.1} expr="neutral" exprAt={[{ at: r(111.2), expr: "happy" }]} seed={3} />
-            <Toon who="derek" x={1.6} z={-0.5} y={-0.2} sit face={0.3} expr="smug" exprAt={[{ at: r(108.6), expr: "laugh" }, { at: r(112.8), expr: "smug" }]} arm="point" armAt={[{ at: r(112), arm: "down" }]} seed={4} />
+            <Toon who="derek" x={1.6} z={-0.5} y={-0.2} sit face={0.3} expr="smug" exprAt={[{ at: r(108.6), expr: "laugh" }, { at: r(112.8), expr: "smug" }]} jump={[r(108.8)]} seed={4} />
             <Toon who="you" x={3.3} z={-0.5} y={-0.2} sit face={-0.3} expr="neutral" exprAt={[{ at: r(111.6), expr: "laugh" }, { at: r(113.4), expr: "sad" }]} seed={5} />
           </>
         )}
@@ -273,7 +273,7 @@ export const Ep01Laundromat: React.FC = () => {
         cast={(r) => (
           <Toon who="okafor" x={-8} z={0.4} face={0.75} walk={{ to: -2.2, from: r(171.2), until: r(173.8) }} expr="neutral" exprAt={[{ at: r(186.5), expr: "smug" }]} armAt={[{ at: r(182), arm: "point" }, { at: r(185), arm: "down" }]} />
         )}
-        fg={(r) => <Toon who="you" x={2.0} z={2.7} face={Math.PI + 0.75} expr="worried" exprAt={[{ at: r(185), expr: "shocked" }]} />}
+        fg={(r) => <Toon who="you" x={2.9} z={2.3} face={Math.PI + 0.75} expr="worried" exprAt={[{ at: r(185), expr: "shocked" }]} />}
       >
         {(r) => (
           <>

@@ -196,17 +196,17 @@ export const Toon: React.FC<ToonProps> = ({
           return (
             <group key={side} position={[side * 0.44, 1.42, 0]} rotation={[xr + swingA, 0, side * zr]}>
               <Cap p={[0, -0.3, 0]} r={0.095} len={0.4} c={L.sleeve} />
-              <Sp p={[0, -0.6, 0]} r={0.12} c={HEAD} />
+              <Sp p={[0, -0.6, 0]} r={0.12} c={HEAD} emissive="#fff6e6" ei={0.38} />
             </group>
           );
         })}
       </group>
 
       {/* neck */}
-      <Cy p={[0, 1.64, 0]} r={0.07} h={0.22} c={HEAD} />
+      <Cy p={[0, 1.64, 0]} r={0.07} h={0.22} c={HEAD} emissive="#fff6e6" ei={0.38} />
       {/* head */}
       <group position={[0, headY, 0]} rotation={[nod + headDown, 0, tilt]}>
-        <Sp r={0.6} c={HEAD} line={0.04} />
+        <Sp r={0.6} c={HEAD} line={0.04} emissive="#fff6e6" ei={0.38} />
         {/* cheeks */}
         <Sp p={[-0.33, -0.16, 0.47]} r={0.075} sc={[1, 0.6, 0.35]} c="#f2a7a0" opacity={0.5} shadow={false} />
         <Sp p={[0.33, -0.16, 0.47]} r={0.075} sc={[1, 0.6, 0.35]} c="#f2a7a0" opacity={0.5} shadow={false} />
