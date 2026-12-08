@@ -1,0 +1,51 @@
+name: Render video
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composition ID (e.g. EP01-Laundromat)"
+        required: true
+        default: "EP01-Laundromat"
+      frames:
+        description: "Optional frame range for a quick test, e.g. 0-899 (leave empty for full video)"
+        required: false
+        default: ""
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome Headless Shell
+        run: npx remotion browser ensure
+
+      - name: Render
+        run: |
+          COMP="${{ github.event.inputs.composition }}"
+          FRAMES="${{ github.event.inputs.frames }}"
+          EXTRA=""
+          if [ -n "$FRAMES" ]; then EXTRA="--frames=$FRAMES"; fi
+          npx remotion render "$COMP" "out/$COMP.mp4" --codec=h264 --crf=18 $EXTRA
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.inputs.composition }}${{ github.event.inputs.frames != '' && format('-frames-{0}', github.event.inputs.frames) || '' }}
+          path: studio/out/*.mp4
+          retention-days: 14
+          compression-level: 0
