@@ -71,13 +71,16 @@ const Rig: React.FC<{ cam: Cam; dur: number }> = ({ cam, dur }) => {
 };
 
 /** One 3D scene: lights, camera, and whatever set/cast is passed as children. */
+export const ENV_BG = (env: Env) => ENVS[env].bg;
+
 export const Stage3D: React.FC<{
   cam: Cam;
   env?: Env;
   dur: number;
   children: React.ReactNode;
   exposure?: number;
-}> = ({ cam, env = "day", dur, children, exposure = 1 }) => {
+  transparent?: boolean;
+}> = ({ cam, env = "day", dur, children, exposure = 1, transparent }) => {
   const [ready, setReady] = useState(false);
   const [handle] = useState(() => delayRender("Loading fonts for 3D labels"));
   useEffect(() => {
@@ -92,30 +95,16 @@ export const Stage3D: React.FC<{
     <ThreeCanvas
       width={1920}
       height={1080}
-      shadows
       flat
+      gl={{ alpha: true, antialias: true }}
       camera={{ fov: cam.fov ?? 30, near: 0.1, far: 200, position: cam.p }}
-      style={{ backgroundColor: e.bg }}
+      style={{ backgroundColor: transparent ? "transparent" : e.bg }}
     >
-      <color attach="background" args={[e.bg]} />
+      {transparent ? null : <color attach="background" args={[e.bg]} />}
       {e.fog ? <fog attach="fog" args={[e.bg, e.fog[0], e.fog[1]]} /> : null}
       <Rig cam={cam} dur={dur} />
       <hemisphereLight args={[e.hemi[0], e.hemi[1], e.hemi[2] * exposure]} />
-      <directionalLight
-        position={e.keyPos}
-        color={e.key[0]}
-        intensity={e.key[1] * exposure}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-16}
-        shadow-camera-right={16}
-        shadow-camera-top={16}
-        shadow-camera-bottom={-16}
-        shadow-camera-near={0.5}
-        shadow-camera-far={60}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
-      />
+      <directionalLight position={e.keyPos} color={e.key[0]} intensity={e.key[1] * exposure} />
       <directionalLight position={[-e.keyPos[0], 6, 10]} color={e.fill[0]} intensity={e.fill[1] * exposure} />
       {children}
     </ThreeCanvas>

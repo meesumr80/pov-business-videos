@@ -4,34 +4,88 @@ import { fonts } from "../lib/theme";
 
 export type V3 = [number, number, number];
 
-/** Matte "clay toy" material used everywhere. */
-export const Mat: React.FC<{ c: string; rough?: number; metal?: number; emissive?: string; ei?: number; opacity?: number }> = ({
-  c,
-  rough = 0.82,
-  metal = 0,
-  emissive,
-  ei = 1,
-  opacity,
-}) => (
-  <meshStandardMaterial
-    color={c}
-    roughness={rough}
-    metalness={metal}
-    emissive={emissive ?? "#000000"}
-    emissiveIntensity={emissive ? ei : 0}
-    transparent={opacity !== undefined}
-    opacity={opacity ?? 1}
-  />
+/** "color" = normal render. "depth" = invisible occluder (used in the character layer). */
+export const RenderMode = React.createContext<"color" | "depth">("color");
+
+export const INK = "#2a2230";
+const OUTLINE_W = 0.028;
+
+/** 3-step cel shading ramp. */
+const gradient = (() => {
+  const d = new Uint8Array([120, 195, 255]);
+  const t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat);
+  t.minFilter = THREE.NearestFilter;
+  t.magFilter = THREE.NearestFilter;
+  t.needsUpdate = true;
+  return t;
+})();
+
+type MProps = {
+  color?: string;
+  map?: THREE.Texture | null;
+  emissive?: string;
+  emissiveIntensity?: number;
+  transparent?: boolean;
+  opacity?: number;
+  side?: THREE.Side;
+  basic?: boolean;
+  toneMapped?: boolean;
+  roughness?: number;
+  metalness?: number;
+};
+
+/** Cel-shaded material that turns into an invisible depth occluder in the character layer. */
+export const M: React.FC<MProps> = ({ color = "#ffffff", map, emissive, emissiveIntensity = 1, transparent, opacity = 1, side, basic }) => {
+  const mode = React.useContext(RenderMode);
+  if (mode === "depth") return <meshBasicMaterial colorWrite={false} depthWrite={!transparent && opacity >= 1} />;
+  if (basic) return <meshBasicMaterial color={color} map={map ?? null} transparent={transparent} opacity={opacity} side={side} toneMapped={false} />;
+  return (
+    <meshToonMaterial
+      color={color}
+      map={map ?? null}
+      gradientMap={gradient}
+      emissive={emissive ?? "#000000"}
+      emissiveIntensity={emissive ? emissiveIntensity : 0}
+      transparent={transparent}
+      opacity={opacity}
+      side={side}
+    />
+  );
+};
+
+export const Mat: React.FC<{ c: string; rough?: number; metal?: number; emissive?: string; ei?: number; opacity?: number }> = ({ c, emissive, ei = 1, opacity }) => (
+  <M color={c} emissive={emissive} emissiveIntensity={ei} transparent={opacity !== undefined} opacity={opacity ?? 1} />
 );
 
-type Common = { p?: V3; rot?: V3; c: string; shadow?: boolean; rough?: number; metal?: number; emissive?: string; ei?: number; opacity?: number };
+/** Dark back-face shell that reads as an ink outline. Pass the geometry as children. */
+export const Hull: React.FC<{ scale: V3 | number; children: React.ReactNode }> = ({ scale, children }) => {
+  const mode = React.useContext(RenderMode);
+  if (mode === "depth") return null;
+  return (
+    <mesh scale={scale}>
+      {children}
+      <meshBasicMaterial color={INK} side={THREE.BackSide} toneMapped={false} />
+    </mesh>
+  );
+};
 
-/** Box. `s` = size. */
-export const B: React.FC<Common & { s: V3; r?: number }> = ({ p = [0, 0, 0], rot, s, c, shadow = true, ...m }) => (
-  <mesh position={p} rotation={rot} castShadow={shadow} receiveShadow>
-    <boxGeometry args={s} />
-    <Mat c={c} {...m} />
-  </mesh>
+type Common = { p?: V3; rot?: V3; c: string; shadow?: boolean; rough?: number; metal?: number; emissive?: string; ei?: number; opacity?: number; line?: number };
+
+const big = (s: number[]) => Math.max(...s) > 7;
+
+/** Box. `s` = size. `shadow={false}` also drops the outline (for decals). */
+export const B: React.FC<Common & { s: V3; r?: number }> = ({ p = [0, 0, 0], rot, s, c, shadow = true, line = OUTLINE_W, ...m }) => (
+  <group position={p} rotation={rot}>
+    <mesh>
+      <boxGeometry args={s} />
+      <Mat c={c} {...m} />
+    </mesh>
+    {shadow && !big(s) && m.opacity === undefined ? (
+      <Hull scale={[1 + (2 * line) / s[0], 1 + (2 * line) / s[1], 1 + (2 * line) / s[2]]}>
+        <boxGeometry args={s} />
+      </Hull>
+    ) : null}
+  </group>
 );
 
 /** Cylinder standing on Y. */
@@ -44,19 +98,49 @@ export const Cy: React.FC<Common & { r: number; r2?: number; h: number; seg?: nu
   seg = 28,
   c,
   shadow = true,
+  line = OUTLINE_W,
   ...m
 }) => (
-  <mesh position={p} rotation={rot} castShadow={shadow} receiveShadow>
-    <cylinderGeometry args={[r2 ?? r, r, h, seg]} />
-    <Mat c={c} {...m} />
-  </mesh>
+  <group position={p} rotation={rot}>
+    <mesh>
+      <cylinderGeometry args={[r2 ?? r, r, h, seg]} />
+      <Mat c={c} {...m} />
+    </mesh>
+    {shadow && !big([r * 2, h]) && m.opacity === undefined ? (
+      <Hull scale={[1 + line / Math.max(r, r2 ?? r, 0.02), 1 + (2 * line) / h, 1 + line / Math.max(r, r2 ?? r, 0.02)]}>
+        <cylinderGeometry args={[r2 ?? r, r, h, seg]} />
+      </Hull>
+    ) : null}
+  </group>
 );
 
-export const Sp: React.FC<Common & { r: number; sc?: V3 }> = ({ p = [0, 0, 0], rot, r, sc, c, shadow = true, ...m }) => (
-  <mesh position={p} rotation={rot} scale={sc} castShadow={shadow} receiveShadow>
-    <sphereGeometry args={[r, 28, 20]} />
-    <Mat c={c} {...m} />
-  </mesh>
+export const Sp: React.FC<Common & { r: number; sc?: V3 }> = ({ p = [0, 0, 0], rot, r, sc, c, shadow = true, line = OUTLINE_W, ...m }) => (
+  <group position={p} rotation={rot} scale={sc}>
+    <mesh>
+      <sphereGeometry args={[r, 32, 22]} />
+      <Mat c={c} {...m} />
+    </mesh>
+    {shadow && m.opacity === undefined ? (
+      <Hull scale={1 + line / r}>
+        <sphereGeometry args={[r, 32, 22]} />
+      </Hull>
+    ) : null}
+  </group>
+);
+
+/** Capsule along Y (limbs, torsos) with outline. */
+export const Cap: React.FC<Common & { r: number; len: number }> = ({ p = [0, 0, 0], rot, r, len, c, shadow = true, line = OUTLINE_W, ...m }) => (
+  <group position={p} rotation={rot}>
+    <mesh>
+      <capsuleGeometry args={[r, len, 8, 20]} />
+      <Mat c={c} {...m} />
+    </mesh>
+    {shadow ? (
+      <Hull scale={[1 + line / r, 1 + (2 * line) / (len + 2 * r), 1 + line / r]}>
+        <capsuleGeometry args={[r, len, 8, 20]} />
+      </Hull>
+    ) : null}
+  </group>
 );
 
 export const Torus: React.FC<Common & { r: number; tube: number; arc?: number }> = ({
@@ -66,14 +150,25 @@ export const Torus: React.FC<Common & { r: number; tube: number; arc?: number }>
   tube,
   arc = Math.PI * 2,
   c,
-  shadow = false,
   ...m
 }) => (
-  <mesh position={p} rotation={rot} castShadow={shadow}>
+  <mesh position={p} rotation={rot}>
     <torusGeometry args={[r, tube, 14, 40, arc]} />
     <Mat c={c} {...m} />
   </mesh>
 );
+
+/** Soft beam of light under a lamp (additive cone). Only drawn in the set layer. */
+export const Beam: React.FC<{ p: V3; r?: number; h?: number; color?: string; opacity?: number }> = ({ p, r = 2.2, h = 5, color = "#fff3d0", opacity = 0.1 }) => {
+  const mode = React.useContext(RenderMode);
+  if (mode === "depth") return null;
+  return (
+    <mesh position={[p[0], p[1] - h / 2, p[2]]}>
+      <cylinderGeometry args={[0.15, r, h, 32, 1, true]} />
+      <meshBasicMaterial color={color} transparent opacity={opacity} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+    </mesh>
+  );
+};
 
 /** Flat disc facing +Z. */
 export const Disc: React.FC<Common & { r: number }> = ({ p = [0, 0, 0], rot, r, c, ...m }) => (
@@ -157,11 +252,7 @@ export const Sign: React.FC<{
   return (
     <mesh position={p} rotation={rot}>
       <planeGeometry args={size} />
-      {glow ? (
-        <meshBasicMaterial map={tex} transparent toneMapped={false} />
-      ) : (
-        <meshStandardMaterial map={tex} transparent roughness={0.9} />
-      )}
+      <M map={tex} transparent basic={glow} />
     </mesh>
   );
 };
@@ -191,12 +282,11 @@ export const TexPlane: React.FC<{ tex: THREE.Texture; p?: V3; rot?: V3; size: [n
   p = [0, 0, 0],
   rot,
   size,
-  rough = 0.9,
   tint = "#ffffff",
 }) => (
-  <mesh position={p} rotation={rot} receiveShadow>
+  <mesh position={p} rotation={rot}>
     <planeGeometry args={size} />
-    <meshStandardMaterial map={tex} roughness={rough} color={tint} />
+    <M map={tex} color={tint} />
   </mesh>
 );
 

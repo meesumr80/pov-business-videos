@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, Easing, useCurrentFrame } from "remotion";
 import { fonts } from "../lib/theme";
-import { B, Cy, Disc, rand, Sign, Sp, TexPlane, Torus, useCanvasTex, V3 } from "./prims";
+import { B, Beam, Cy, Disc, M, rand, Sign, Sp, TexPlane, Torus, useCanvasTex, V3 } from "./prims";
 
 const PI = Math.PI;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -117,6 +117,7 @@ export const Lamp: React.FC<{ p: V3; on?: boolean; c?: string }> = ({ p, on = tr
       <>
         <Sp p={[0.08, 0.62, 0]} r={0.06} c="#fff2c0" emissive="#ffd98a" ei={2} shadow={false} />
         <pointLight position={[0.1, 0.5, 0.2]} color="#ffcf87" intensity={6} distance={6} decay={1.6} />
+        <Beam p={[0.1, 0.62, 0]} r={0.6} h={0.62} color="#ffd88f" opacity={0.16} />
       </>
     ) : null}
   </group>
@@ -182,6 +183,7 @@ const Clock: React.FC<{ p: V3 }> = ({ p }) => {
 
 const Tube: React.FC<{ p: V3; on?: boolean; w?: number }> = ({ p, on = true, w = 2.4 }) => (
   <group position={p}>
+    {on ? <Beam p={[0, -0.1, 0]} r={2.4} h={p[1] - 0.1} opacity={0.05} /> : null}
     <B s={[w, 0.08, 0.3]} c="#8a8f94" shadow={false} />
     <B p={[0, -0.07, 0]} s={[w - 0.1, 0.06, 0.18]} c={on ? "#ffffff" : "#bbbbbb"} emissive={on ? "#fffbe8" : undefined} ei={1.6} shadow={false} />
   </group>
@@ -221,19 +223,19 @@ export const Washer3D: React.FC<{
             return (
               <mesh key={i} position={[Math.cos(t) * 0.2, Math.sin(t) * 0.2, 0]}>
                 <circleGeometry args={[0.12, 16]} />
-                <meshStandardMaterial color={["#d86a6a", "#6aa0d8", "#f1d36b", "#7cc28a", "#e7e7e7"][i]} />
+                <M color={["#d86a6a", "#6aa0d8", "#f1d36b", "#7cc28a", "#e7e7e7"][i]} />
               </mesh>
             );
           })}
           <mesh position={[0, 0, 0.001]}>
             <circleGeometry args={[0.1, 16]} />
-            <meshStandardMaterial color="#9fd0ee" transparent opacity={0.7} />
+            <M color="#9fd0ee" transparent opacity={0.7} />
           </mesh>
         </group>
       ) : null}
       <mesh position={[0, 0.62, 0.562]}>
         <circleGeometry args={[0.36, 40]} />
-        <meshStandardMaterial color="#a9d7f0" transparent opacity={spin ? 0.25 : 0.45} roughness={0.1} metalness={0.2} />
+        <M color="#a9d7f0" transparent opacity={spin ? 0.25 : 0.45} roughness={0.1} metalness={0.2} />
       </mesh>
       {n !== undefined ? <Sign text={String(n)} p={[0, 1.13, 0.556]} size={[0.32, 0.22]} bg="#2b2118" fg="#fdf6e3" /> : null}
       {broken ? <Sign text="X" p={[0.45, 1.05, 0.556]} size={[0.2, 0.2]} bg="#c94a3d" fg="#fff" /> : null}
@@ -405,7 +407,7 @@ export const Bedroom: React.FC = () => {
         <B s={[3.2, 2.4, 0.12]} c="#e9e2d0" />
         <mesh position={[0, 0, 0.07]}>
           <planeGeometry args={[2.9, 2.1]} />
-          <meshBasicMaterial map={city} toneMapped={false} />
+          <M basic map={city} toneMapped={false} />
         </mesh>
         <B p={[0, 0, 0.1]} s={[0.08, 2.1, 0.04]} c="#e9e2d0" />
         <B p={[0, 0, 0.1]} s={[2.9, 0.08, 0.04]} c="#e9e2d0" />
@@ -487,6 +489,7 @@ export const Warehouse: React.FC = () => {
           <Cy p={[0, 1.0, 0]} r={0.02} h={2} c="#333" />
           <Cy r={0.6} r2={0.15} h={0.4} c="#3b4148" />
           <Disc p={[0, -0.21, 0]} rot={[PI / 2, 0, 0]} r={0.5} c="#fff6d8" emissive="#fff2c0" ei={1.5} />
+          <Beam p={[0, -0.2, 0]} r={2.8} h={6.3} opacity={0.07} />
         </group>
       ))}
     </group>
@@ -518,7 +521,7 @@ export const BreakRoom: React.FC = () => {
         <B p={[0, 1.6, 0]} s={[1.7, 3.2, 1.1]} c="#b33a2f" />
         <mesh position={[-0.2, 1.9, 0.56]}>
           <planeGeometry args={[1.05, 2.1]} />
-          <meshStandardMaterial color="#cfe9f5" emissive="#bfe8ff" emissiveIntensity={0.6} />
+          <M color="#cfe9f5" emissive="#bfe8ff" emissiveIntensity={0.6} />
         </mesh>
         {[0, 1, 2, 3].map((r) =>
           [0, 1, 2].map((c) => (
@@ -560,9 +563,9 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
       <B p={[0, 0.07, 3.0]} s={[60, 0.14, 0.2]} c="#a9a294" />
       {/* main building */}
       <group position={[0, 0, -2.2]}>
-        <mesh position={[0, 3.2, 0]} receiveShadow castShadow>
+        <mesh position={[0, 3.2, 0]}>
           <boxGeometry args={[10, 6.4, 0.6]} />
-          <meshStandardMaterial map={brick} roughness={0.9} />
+          <M map={brick} roughness={0.9} />
         </mesh>
         {/* storefront */}
         <B p={[-0.8, 1.7, 0.31]} s={[6.6, 3.0, 0.06]} c="#2b2118" />
@@ -570,7 +573,7 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
           <>
             <mesh position={[-0.8, 1.7, 0.35]}>
               <planeGeometry args={[6.4, 2.8]} />
-              <meshStandardMaterial color={night ? "#ffe6a8" : "#cfe6ee"} emissive={night ? "#ffcf7a" : "#9fc9d8"} emissiveIntensity={night ? 0.9 : 0.25} />
+              <M color={night ? "#ffe6a8" : "#cfe6ee"} emissive={night ? "#ffcf7a" : "#9fc9d8"} emissiveIntensity={night ? 0.9 : 0.25} />
             </mesh>
             {[-3.2, -1.8, -0.4, 1.0].map((x) => (
               <group key={x} position={[x, 0.4, 0.37]}>
@@ -583,7 +586,7 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
           <>
             <mesh position={[-0.8, 1.7, 0.35]}>
               <planeGeometry args={[6.4, 2.8]} />
-              <meshStandardMaterial color="#d8c9a6" roughness={1} />
+              <M color="#d8c9a6" roughness={1} />
             </mesh>
             <Sign text="CLOSED" p={[-2.4, 2.1, 0.37]} rot={[0, 0, -0.08]} size={[1.8, 0.6]} bg="#fdf6e3" fg="#c94a3d" border="#c94a3d" />
             <Sign text="FOR LEASE · CALL" p={[0.6, 1.3, 0.37]} rot={[0, 0, 0.05]} size={[2.2, 0.5]} bg="#fdf6e3" border="#2b2118" />
@@ -593,12 +596,12 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
         <B p={[3.4, 1.4, 0.33]} s={[1.3, 2.6, 0.08]} c="#3f8f86" />
         <mesh position={[3.4, 1.6, 0.38]}>
           <planeGeometry args={[0.9, 1.6]} />
-          <meshStandardMaterial color={night ? "#ffe6a8" : "#bcd9e3"} emissive={night ? "#ffcf7a" : "#000"} emissiveIntensity={night ? 0.8 : 0} />
+          <M color={night ? "#ffe6a8" : "#bcd9e3"} emissive={night ? "#ffcf7a" : "#000"} emissiveIntensity={night ? 0.8 : 0} />
         </mesh>
         {/* awning */}
-        <mesh position={[0, 3.55, 0.85]} rotation={[0.45, 0, 0]} castShadow>
+        <mesh position={[0, 3.55, 0.85]} rotation={[0.45, 0, 0]}>
           <boxGeometry args={[9.4, 0.08, 1.3]} />
-          <meshStandardMaterial map={awn} />
+          <M map={awn} />
         </mesh>
         <Sign text="LAUNDROMAT" p={[0, 4.75, 0.32]} size={[6.2, 1.05]} bg="#e3a72f" fg="#2b2118" border="#2b2118" glow={night} />
         {[-3, 0, 3].map((x) => (
@@ -606,9 +609,9 @@ export const StreetFront: React.FC<{ state?: "closed" | "open" | "night"; flyers
         ))}
       </group>
       {/* neighbours */}
-      <mesh position={[-9.5, 4, -2.4]} castShadow receiveShadow>
+      <mesh position={[-9.5, 4, -2.4]}>
         <boxGeometry args={[9, 8, 0.6]} />
-        <meshStandardMaterial map={brick2} />
+        <M map={brick2} />
       </mesh>
       {[-12, -9.5, -7].map((x) =>
         [2, 4.5, 6.6].map((y) => <B key={`${x}${y}`} p={[x, y, -2.05]} s={[1.3, 1.4, 0.06]} c={night && (x + y) % 3 > 1 ? "#ffd77a" : "#33485a"} emissive={night && (x + y) % 3 > 1 ? "#ffc860" : undefined} ei={0.6} />),
@@ -658,16 +661,16 @@ export const DiningRoom: React.FC = () => {
   return (
     <group>
       <TexPlane tex={wood} rot={[-PI / 2, 0, 0]} size={[22, 14]} />
-      <mesh position={[0, 3, -4.6]} receiveShadow>
+      <mesh position={[0, 3, -4.6]}>
         <planeGeometry args={[22, 6.2]} />
-        <meshStandardMaterial map={wall} />
+        <M map={wall} />
       </mesh>
       <B p={[0, 0.5, -4.55]} s={[22, 1.0, 0.08]} c="#6b4a33" shadow={false} />
       <group position={[5.6, 3, -4.5]}>
         <B s={[2.6, 2.2, 0.1]} c="#e9e2d0" />
         <mesh position={[0, 0, 0.06]}>
           <planeGeometry args={[2.3, 1.9]} />
-          <meshBasicMaterial map={city} toneMapped={false} />
+          <M basic map={city} toneMapped={false} />
         </mesh>
       </group>
       {[-5.5, -3.4].map((x, i) => (
@@ -689,6 +692,7 @@ export const DiningRoom: React.FC = () => {
         <Cy p={[0, 1.0, 0]} r={0.02} h={2} c="#333" />
         <Cy r={0.2} r2={0.7} h={0.5} c="#e3a72f" />
         <pointLight position={[0, -0.4, 0]} color="#ffcf87" intensity={18} distance={10} decay={1.5} />
+        <Beam p={[0, -0.25, 0]} r={2.4} h={3.6} color="#ffcf87" opacity={0.1} />
       </group>
     </group>
   );
@@ -705,9 +709,9 @@ export const Porch: React.FC = () => {
       {[0, 1, 2].map((i) => (
         <B key={i} p={[-1, 0.13 * (2 - i) + 0.07, 2.7 + i * 0.4]} s={[2.4, 0.14, 0.4]} c="#7a5a3e" />
       ))}
-      <mesh position={[0, 3.6, -3.4]} receiveShadow>
+      <mesh position={[0, 3.6, -3.4]}>
         <planeGeometry args={[16, 6.4]} />
-        <meshStandardMaterial map={siding} />
+        <M map={siding} />
       </mesh>
       <B p={[-1, 1.75, -3.35]} s={[1.4, 2.7, 0.12]} c="#8a3a2f" />
       <Sp p={[-0.5, 1.7, -3.25]} r={0.06} c="#e3c12f" metal={0.6} />
@@ -716,11 +720,12 @@ export const Porch: React.FC = () => {
         <Sp p={[0, 0, 0.1]} r={0.1} c="#fff2c0" emissive="#ffd98a" ei={2.5} shadow={false} />
       </group>
       <pointLight position={[-2.3, 2.6, -2.6]} color="#ffcf87" intensity={14} distance={9} decay={1.4} />
+      <Beam p={[-2.3, 2.5, -3.0]} r={1.6} h={2.1} color="#ffcf87" opacity={0.1} />
       <group position={[3.6, 2.3, -3.32]}>
         <B s={[2.2, 1.6, 0.1]} c="#e9e2d0" />
         <mesh position={[0, 0, 0.06]}>
           <planeGeometry args={[1.9, 1.3]} />
-          <meshStandardMaterial color="#ffd98a" emissive="#ffc060" emissiveIntensity={0.7} />
+          <M color="#ffd98a" emissive="#ffc060" emissiveIntensity={0.7} />
         </mesh>
       </group>
       {[-7.6, -4.6, 4.6, 7.6].map((x) => (
@@ -764,7 +769,7 @@ export const BackOffice: React.FC<{ safeOpen?: number }> = ({ safeOpen }) => {
         <B s={[1.8, 1.5, 0.1]} c="#e9e2d0" />
         <mesh position={[0, 0, 0.06]}>
           <planeGeometry args={[1.5, 1.2]} />
-          <meshBasicMaterial color="#1a2550" />
+          <M basic color="#1a2550" />
         </mesh>
       </group>
       {/* desk */}
@@ -826,7 +831,7 @@ export const Basement: React.FC<{ alarmFrom?: number }> = ({ alarmFrom = 0 }) =>
       {/* puddle */}
       <mesh position={[0.6, 0.005, -1.4]} rotation={[-PI / 2, 0, 0]} scale={[1.6, 1, 1]}>
         <circleGeometry args={[1.1, 40]} />
-        <meshStandardMaterial color="#7fb3d5" roughness={0.05} metalness={0.3} transparent opacity={0.75} />
+        <M color="#7fb3d5" roughness={0.05} metalness={0.3} transparent opacity={0.75} />
       </mesh>
       {/* drops */}
       {[0, 1, 2].map((i) => {
@@ -840,6 +845,7 @@ export const Basement: React.FC<{ alarmFrom?: number }> = ({ alarmFrom = 0 }) =>
         <Cy p={[0, 0.5, 0]} r={0.01} h={1} c="#222" />
         <Sp r={0.13} c="#fff2c0" emissive="#ffe08a" ei={2} shadow={false} />
         <pointLight color="#ffe6b0" intensity={14} distance={12} decay={1.4} />
+        <Beam p={[0, -0.1, 0]} r={2.6} h={5.1} color="#ffe6b0" opacity={0.08} />
       </group>
     </group>
   );
@@ -855,9 +861,9 @@ export const Pin3D: React.FC<{ p: V3; at: number; color?: string; label?: string
   const c = fail > 0.5 ? "#6d6d6d" : color;
   return (
     <group position={[p[0], p[1] + drop, p[2]]} rotation={[0, 0, fail * 1.3]}>
-      <mesh position={[0, 0.6, 0]} rotation={[PI, 0, 0]} castShadow>
+      <mesh position={[0, 0.6, 0]} rotation={[PI, 0, 0]}>
         <coneGeometry args={[0.28, 1.2, 24]} />
-        <meshStandardMaterial color={c} />
+        <M color={c} />
       </mesh>
       <Sp p={[0, 1.35, 0]} r={0.45} c={c} />
       <Sp p={[0.12, 1.47, 0.32]} r={0.1} c="#ffffff" emissive="#fff" ei={0.4} shadow={false} />

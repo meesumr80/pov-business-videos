@@ -54,9 +54,10 @@ export const Ep01Laundromat: React.FC = () => {
         name="1 Hook"
         set={<Bedroom />}
         env="night"
-        cam={{ p: [0.4, 2.7, 12.5], l: [0.6, 1.8, -1.5], fov: 30, to: { p: [1.2, 2.4, 9.5], l: [1.2, 1.7, -1.5] } }}
+        blur={4.5}
+        cam={{ p: [0.6, 2.7, 12], l: [0.9, 1.9, -1.5], fov: 30, to: { p: [2.4, 2.45, 7.6], l: [2.7, 2.0, -0.5] } }}
         cast={(r) => (
-          <Toon who="you" x={3.4} z={0.6} face={-0.25} expr="tired" exprAt={[{ at: r(14.3), expr: "worried" }, { at: r(28.8), expr: "happy" }]} nods={[r(26)]} />
+          <Toon who="you" x={4.2} z={0.6} face={-0.25} expr="tired" exprAt={[{ at: r(14.3), expr: "worried" }, { at: r(28.8), expr: "happy" }]} nods={[r(26)]} />
         )}
       >
         {(r) => (
@@ -184,7 +185,8 @@ export const Ep01Laundromat: React.FC = () => {
         name="3 Dinner"
         set={<DiningRoom />}
         env="warm"
-        cam={{ p: [0, 2.7, 10.5], l: [0, 1.45, -0.5], fov: 32, to: { p: [0.3, 2.5, 9.2], l: [0.3, 1.45, -0.5] } }}
+        blur={4}
+        cam={{ p: [-0.4, 2.5, 8.6], l: [-0.2, 1.6, -0.5], fov: 32, to: { p: [1.4, 2.35, 7.0], l: [1.8, 1.65, -0.5] } }}
         cast={(r) => (
           <>
             <Toon who="relative1" x={-3.3} z={-0.5} y={-0.2} sit face={0.25} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={1} />
@@ -204,7 +206,8 @@ export const Ep01Laundromat: React.FC = () => {
         name="3 Porch"
         set={<Porch />}
         env="night"
-        cam={{ p: [0.2, 2.8, 12.5], l: [0.2, 2.0, -1], fov: 30, to: { p: [0.2, 2.6, 10.5], l: [0.2, 1.9, -1] } }}
+        blur={4}
+        cam={{ p: [0.2, 2.8, 10.5], l: [0.2, 2.2, -1], fov: 30, to: { p: [0.2, 2.7, 8.8], l: [0.2, 2.2, -1] } }}
         cast={(r) => (
           <>
             <Toon who="maya" x={-2.2} z={0.6} y={0.42} face={0.45} expr="neutral" nods={[r(119.5)]} />
@@ -265,13 +268,12 @@ export const Ep01Laundromat: React.FC = () => {
         name="4 Mr. Okafor"
         set={<Laundromat state="closed" tools broken={[4, 6]} />}
         env="dim"
-        cam={{ p: [0, 2.4, 11], l: [0, 1.6, -1.5], fov: 30, to: { p: [0, 2.3, 9.6], l: [0, 1.6, -1.5] } }}
+        blur={4.5}
+        cam={{ p: [3.4, 2.55, 5.6], l: [-1.6, 1.95, 0.2], fov: 30, to: { p: [3.1, 2.5, 4.6], l: [-1.8, 1.95, 0.2] } }}
         cast={(r) => (
-          <>
-            <Toon who="okafor" x={-8} z={0.8} face={0.4} walk={{ to: -2.5, from: r(171.2), until: r(173.8) }} expr="neutral" exprAt={[{ at: r(186.5), expr: "smug" }]} armAt={[{ at: r(182), arm: "point" }, { at: r(185), arm: "down" }]} />
-            <Toon who="you" x={2.6} z={0.8} face={-0.4} expr="worried" exprAt={[{ at: r(185), expr: "shocked" }]} />
-          </>
+          <Toon who="okafor" x={-8} z={0.4} face={0.75} walk={{ to: -2.2, from: r(171.2), until: r(173.8) }} expr="neutral" exprAt={[{ at: r(186.5), expr: "smug" }]} armAt={[{ at: r(182), arm: "point" }, { at: r(185), arm: "down" }]} />
         )}
+        fg={(r) => <Toon who="you" x={2.0} z={2.7} face={Math.PI + 0.75} expr="worried" exprAt={[{ at: r(185), expr: "shocked" }]} />}
       >
         {(r) => (
           <>

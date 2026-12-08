@@ -1,6 +1,6 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
-import { B, Cy, Disc, Mat, Sp, Torus, V3 } from "./prims";
+import { B, Cap, Cy, Disc, M, Mat, Sp, Torus, V3 } from "./prims";
 
 export type Expr = "neutral" | "happy" | "worried" | "shocked" | "smug" | "tired" | "angry" | "sad" | "laugh";
 
@@ -157,34 +157,27 @@ export const Toon: React.FC<ToonProps> = ({
   const legL = sit ? -1.4 : swing;
   const legR = sit ? -1.4 : -swing;
 
-  const skin = L.skin;
-  const headY = 2.02;
+  const headY = 2.22;
 
   return (
     <group position={[px, y + bob + jy, pz]} rotation={[0, rotY, sway]} scale={[s * pop * wide, s * pop, s * pop]}>
       {/* contact shadow blob */}
       <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.5, 32]} />
-        <meshBasicMaterial color="#000" transparent opacity={0.18} />
+        <M basic color="#000" transparent opacity={0.18} />
       </mesh>
 
       {/* legs */}
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 0.17, 0.66, 0]} rotation={[side < 0 ? legL : legR, 0, 0]}>
-          <mesh position={[0, -0.26, 0]} castShadow>
-            <capsuleGeometry args={[0.13, 0.32, 8, 16]} />
-            <Mat c={L.pants} />
-          </mesh>
+          <Cap p={[0, -0.26, 0]} r={0.12} len={0.32} c={L.pants} />
           <Sp p={[0, -0.56, 0.06]} r={0.17} sc={[1, 0.55, 1.35]} c={L.shoes} />
         </group>
       ))}
 
       {/* torso */}
       <group scale={[1, breath, 1]}>
-        <mesh position={[0, 1.1, 0]} castShadow>
-          <capsuleGeometry args={[0.39, 0.32, 10, 24]} />
-          <Mat c={L.top} />
-        </mesh>
+        <Cap p={[0, 1.1, 0]} r={0.39} len={0.32} c={L.top} line={0.035} />
         {L.stripes ? (
           <>
             <Torus p={[0, 1.0, 0]} rot={[Math.PI / 2, 0, 0]} r={0.395} tube={0.035} c="#e9eef2" emissive="#ffffff" ei={0.15} />
@@ -202,27 +195,22 @@ export const Toon: React.FC<ToonProps> = ({
           const swingA = walking ? -Math.sin(ph) * 0.45 * side : 0;
           return (
             <group key={side} position={[side * 0.44, 1.42, 0]} rotation={[xr + swingA, 0, side * zr]}>
-              <mesh position={[0, -0.3, 0]} castShadow>
-                <capsuleGeometry args={[0.1, 0.4, 8, 16]} />
-                <Mat c={L.sleeve} />
-              </mesh>
-              <Sp p={[0, -0.6, 0]} r={0.11} c={skin} />
+              <Cap p={[0, -0.3, 0]} r={0.095} len={0.4} c={L.sleeve} />
+              <Sp p={[0, -0.6, 0]} r={0.12} c={HEAD} />
             </group>
           );
         })}
       </group>
 
+      {/* neck */}
+      <Cy p={[0, 1.64, 0]} r={0.07} h={0.22} c={HEAD} />
       {/* head */}
       <group position={[0, headY, 0]} rotation={[nod + headDown, 0, tilt]}>
-        <Sp r={0.56} c={skin} rough={0.7} />
-        {/* ears */}
-        <Sp p={[-0.55, -0.02, 0]} r={0.11} sc={[0.6, 1, 1]} c={skin} />
-        <Sp p={[0.55, -0.02, 0]} r={0.11} sc={[0.6, 1, 1]} c={skin} />
-        {/* nose */}
-        <Sp p={[0, -0.05, 0.55]} r={0.065} c={skin} rough={0.6} />
+        <Sp r={0.6} c={HEAD} line={0.04} />
         {/* cheeks */}
-        <Sp p={[-0.3, -0.12, 0.45]} r={0.08} sc={[1, 0.7, 0.4]} c="#e8836f" opacity={0.55} shadow={false} />
-        <Sp p={[0.3, -0.12, 0.45]} r={0.08} sc={[1, 0.7, 0.4]} c="#e8836f" opacity={0.55} shadow={false} />
+        <Sp p={[-0.33, -0.16, 0.47]} r={0.075} sc={[1, 0.6, 0.35]} c="#f2a7a0" opacity={0.5} shadow={false} />
+        <Sp p={[0.33, -0.16, 0.47]} r={0.075} sc={[1, 0.6, 0.35]} c="#f2a7a0" opacity={0.5} shadow={false} />
+        <group scale={1.07}>
         <Face e={e} blink={blink} />
         <Hair L={L} />
         {L.glasses ? (
@@ -233,12 +221,14 @@ export const Toon: React.FC<ToonProps> = ({
           </>
         ) : null}
         {L.mustache ? <Sp p={[0, -0.16, 0.53]} r={0.12} sc={[1.5, 0.45, 0.5]} c={L.mustache} /> : null}
+        </group>
       </group>
     </group>
   );
 };
 
-const INK = "#1f1712";
+const INK = "#241c28";
+const HEAD = "#f8f5ef";
 
 const Face: React.FC<{ e: Expr; blink: number }> = ({ e, blink }) => {
   // eyes
@@ -284,11 +274,11 @@ const Mouth: React.FC<{ e: Expr }> = ({ e }) => {
         <group position={p} rotation={[tiltX, 0, 0]}>
           <mesh>
             <circleGeometry args={[0.14, 32, Math.PI, Math.PI]} />
-            <meshStandardMaterial color="#5a1f1f" roughness={0.6} />
+            <M color="#5a1f1f" roughness={0.6} />
           </mesh>
           <mesh position={[0, -0.075, 0.005]}>
             <circleGeometry args={[0.06, 20, Math.PI, Math.PI]} />
-            <meshStandardMaterial color="#e86a6a" />
+            <M color="#e86a6a" />
           </mesh>
         </group>
       );
