@@ -1,8 +1,6 @@
 import React from "react";
 import { AbsoluteFill, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
-import { Background } from "../components/Background";
-import { Character } from "../components/Character";
 import {
   Banner,
   Card,
@@ -18,20 +16,31 @@ import {
   TextCard,
   TwoPaths,
 } from "../components/Graphics";
-import { CardboardSign, Letter, MapPin, Phone, Washer } from "../components/Props";
+import { CardboardSign, Letter, Phone, Washer } from "../components/Props";
 import { FlapBoard, SplitFlapRow } from "../components/SplitFlap";
 import { Rel, Shot, YearTrack } from "../lib/Shot";
 import { colors, fonts, sec } from "../lib/theme";
+import { Cam, Stage3D } from "../three/Stage";
+import { Toon } from "../three/Toon";
+import { BackOffice, Basement, Bedroom, BreakRoom, CityMap, DiningRoom, Laundromat, Pin3D, Porch, StreetFront, Warehouse } from "../three/sets";
 
 const EP = "01_Laundromat";
 /** Length of audio/voiceover.wav in seconds. */
 export const EP01_SECONDS = 666.25;
 
-const S: React.FC<Omit<React.ComponentProps<typeof Shot>, "episode">> = (p) => <Shot {...p} episode={EP} />;
+const S = Shot;
 
 const GREEN = colors.green;
 const RED = colors.red;
 const PAPER = colors.paper;
+
+/* ---------- camera framings ---------- */
+const WIDE: Cam = { p: [0, 2.4, 12.5], l: [0, 1.6, -1.5], fov: 30, to: { p: [0.3, 2.3, 10.5], l: [0.2, 1.6, -1.5] } };
+const OFFICE: Cam = { p: [0.6, 2.5, 7.8], l: [0.4, 1.4, -2.2], fov: 32, to: { p: [0.8, 2.4, 6.8], l: [0.5, 1.4, -2.2] } };
+const OFFICE_DIM: Cam = { p: [0, 2.6, 6.5], l: [0, 1.3, -2.5], fov: 34, to: { p: [0.4, 2.4, 5.6], l: [0.2, 1.3, -2.5] } };
+const WASHERS: Cam = { p: [-1.5, 1.9, 3.6], l: [-1.5, 1.0, -3.8], fov: 34, to: { p: [1.2, 1.9, 3.4], l: [1.2, 1.0, -3.8] } };
+const MAP: Cam = { p: [0, 14, 13], l: [0, 0, 0.5], fov: 34, to: { p: [0, 12.5, 11], l: [0, 0, 0.5] } };
+const SAFE: Cam = { p: [2.0, 2.0, 2.6], l: [3.4, 0.9, -3.2], fov: 34, to: { p: [2.7, 1.6, 0.6], l: [3.4, 0.85, -3.2] } };
 
 export const Ep01Laundromat: React.FC = () => {
   return (
@@ -39,10 +48,19 @@ export const Ep01Laundromat: React.FC = () => {
       <Audio src={staticFile(`${EP}/audio/voiceover.wav`)} />
 
       {/* ================= 1. HOOK ================= */}
-      <S start={0} end={30.5} bg="BG01" move="in" name="1 Hook">
+      <S
+        start={0}
+        end={30.5}
+        name="1 Hook"
+        set={<Bedroom />}
+        env="night"
+        cam={{ p: [0.4, 2.7, 12.5], l: [0.6, 1.8, -1.5], fov: 30, to: { p: [1.2, 2.4, 9.5], l: [1.2, 1.7, -1.5] } }}
+        cast={(r) => (
+          <Toon who="you" x={3.4} z={0.6} face={-0.25} expr="tired" exprAt={[{ at: r(14.3), expr: "worried" }, { at: r(28.8), expr: "happy" }]} nods={[r(26)]} />
+        )}
+      >
         {(r) => (
           <>
-            <Character who="you" x={1560} expr="tired" exprAt={[{ at: r(14.3), expr: "worried" }, { at: r(28.8), expr: "neutral" }]} enter="fade" />
             <Phone
               at={r(0.5)}
               x={150}
@@ -71,20 +89,44 @@ export const Ep01Laundromat: React.FC = () => {
       </S>
 
       {/* ================= 2. ORDINARY LIFE + SEARCHING ================= */}
-      <S start={30.5} end={37.8} bg="BG02" move="right" name="2 Warehouse">
+      <S
+        start={30.5}
+        end={37.8}
+        name="2 Warehouse"
+        set={<Warehouse />}
+        env="cold"
+        cam={{ p: [-3, 3.0, 13], l: [-1, 2.0, -2], fov: 30, to: { p: [1.5, 2.8, 12], l: [1.5, 1.9, -2] } }}
+        cast={(r) => <Toon who="you" x={-4} z={1.0} expr="tired" walk={{ to: 1.6, from: r(31), until: r(37.5) }} />}
+      >
         {(r) => (
           <>
-            <Character who="you" x={500} expr="tired" walkTo={1300} walkFrames={[r(31), r(37.5)]} enter="none" />
             <Tag at={r(33.3)} x={1400} y={250} text="10 PM → 6 AM" size={60} />
             <Tag at={r(35.7)} x={1400} y={380} text="Sleep until 2 PM" bg={PAPER} size={48} rotate={2} />
           </>
         )}
       </S>
 
-      <S start={37.8} end={84.5} bg="BG03" move="in" name="2 The sheet">
+      <S
+        start={37.8}
+        end={84.5}
+        name="2 The sheet"
+        set={<BreakRoom />}
+        env="cold"
+        cam={{ p: [1.2, 2.6, 12.5], l: [1.2, 1.6, -1.5], fov: 30, to: { p: [1.6, 2.4, 10.8], l: [1.6, 1.6, -1.5] } }}
+        cast={(r) => (
+          <Toon
+            who="you"
+            x={5.6}
+            z={1.0}
+            face={-0.3}
+            expr="neutral"
+            exprAt={[{ at: r(50.8), expr: "worried" }, { at: r(65), expr: "neutral" }, { at: r(82.5), expr: "happy" }]}
+            armAt={[{ at: r(70), arm: "think" }, { at: r(79), arm: "down" }]}
+          />
+        )}
+      >
         {(r) => (
           <>
-            <Character who="you" x={1720} scale={0.85} expr="neutral" exprAt={[{ at: r(50.8), expr: "worried" }, { at: r(65), expr: "neutral" }, { at: r(82.5), expr: "happy" }]} />
             <ComparisonSheet r={r} />
             <Tag at={r(77.3)} x={1500} y={300} text="Costs $1.25 to run" bg={PAPER} size={46} />
             <Tag at={r(80.0)} x={1500} y={410} text="Sells for $5.50" bg={GREEN} color={PAPER} size={52} rotate={2} />
@@ -92,97 +134,156 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={84.5} end={87.0} bg="BG04" move="in" name="2 Exterior">
-        {() => <Character who="you" x={300} expr="neutral" walkTo={800} walkFrames={[0, sec(2.4)]} enter="none" />}
+      <S
+        start={84.5}
+        end={87.0}
+        name="2 Exterior"
+        set={<StreetFront state="closed" />}
+        env="day"
+        cam={{ p: [0, 2.6, 16.5], l: [0, 2.6, -2], fov: 32, to: { p: [0, 2.4, 13.5], l: [0, 2.5, -2] } }}
+        cast={() => <Toon who="you" x={-7} y={0.12} z={1.4} walk={{ to: -2.4, from: 0, until: sec(2.4) }} />}
+      />
+
+      <S
+        start={87.0}
+        end={89.5}
+        name="2 Inside"
+        set={<Laundromat state="closed" sign4 />}
+        env="dim"
+        cam={{ p: [2, 2.6, 12], l: [0, 1.6, -2], fov: 30, to: { p: [1, 2.4, 10], l: [0, 1.6, -2] } }}
+        cast={() => <Toon who="you" x={3.0} z={1.2} face={-0.4} expr="worried" />}
+      />
+
+      <S
+        start={89.5}
+        end={98.5}
+        name="2 Washer #4"
+        set={<Laundromat state="closed" sign4 sign4PeelAt={sec(95.3 - 89.5)} />}
+        env="dim"
+        cam={{ p: [-0.8, 1.7, 1.4], l: [-1.4, 1.0, -3.6], fov: 32, to: { p: [-1.0, 1.55, 0.6], l: [-1.5, 0.95, -3.6] } }}
+        cast={(r) => <Toon who="you" x={0.5} z={-2.75} scale={0.82} face={-0.5} expr="neutral" exprAt={[{ at: r(96.5), expr: "smug" }]} enterAt={r(94)} />}
+      >
+        {(r) => <Tag at={r(90.0)} x={1180} y={140} text="#4" size={80} />}
       </S>
 
-      <S start={87.0} end={89.5} bg="BG05" move="in" name="2 Inside">
-        {() => <Character who="you" x={1450} expr="worried" />}
-      </S>
-
-      <S start={89.5} end={98.5} bg="BG06" move="in" name="2 Washer #4">
-        {(r) => (
-          <>
-            <CardboardSign at={r(90.5)} x={760} y={230} peelAt={r(95.3)} />
-            <Tag at={r(90.0)} x={1580} y={200} text="#4" size={80} />
-            <Character who="you" x={1700} y={1080} scale={0.9} expr="neutral" exprAt={[{ at: r(96.5), expr: "smug" }]} enterAt={r(94)} />
-          </>
-        )}
-      </S>
-
-      <S start={98.5} end={103.8} bg="BG05" move="out" name="2 Subscribe">
-        {(r) => (
-          <>
-            <Character who="you" x={1400} expr="happy" />
-            <SubscribeCTA at={r(98.8)} dur={sec(5)} />
-          </>
-        )}
+      <S
+        start={98.5}
+        end={103.8}
+        name="2 Subscribe"
+        set={<Laundromat state="closed" />}
+        env="dim"
+        cam={{ p: [0.5, 2.4, 11], l: [0.5, 1.6, -2], fov: 30, to: { p: [0.5, 3.0, 13.5], l: [0.5, 1.7, -2] } }}
+        cast={(r) => <Toon who="you" x={3.2} z={1.2} expr="happy" arm="wave" jump={[r(99)]} />}
+      >
+        {(r) => <SubscribeCTA at={r(98.8)} dur={sec(5)} />}
       </S>
 
       {/* ================= 3. DOUBT + ANTAGONIST ================= */}
-      <S start={103.8} end={115.0} bg="BG07" move="in" name="3 Dinner">
-        {(r) => (
+      <S
+        start={103.8}
+        end={115.0}
+        name="3 Dinner"
+        set={<DiningRoom />}
+        env="warm"
+        cam={{ p: [0, 2.7, 10.5], l: [0, 1.45, -0.5], fov: 32, to: { p: [0.3, 2.5, 9.2], l: [0.3, 1.45, -0.5] } }}
+        cast={(r) => (
           <>
-            <Character who="relative1" x={330} scale={0.82} y={1010} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={1} />
-            <Character who="relative2" x={590} scale={0.82} y={1010} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={2} />
-            <Character who="maya" x={860} scale={0.9} y={1030} expr="neutral" exprAt={[{ at: r(111.2), expr: "happy" }]} seed={3} />
-            <Character who="derek" x={1200} expr="smug" exprAt={[{ at: r(108.6), expr: "laugh" }, { at: r(112.8), expr: "smug" }]} seed={4} />
-            <Character who="you" x={1620} expr="neutral" exprAt={[{ at: r(111.6), expr: "laugh" }, { at: r(113.4), expr: "sad" }]} seed={5} />
-            <Tag at={r(108.6)} x={1120} y={170} text="“So you're washing other people's socks now?”" bg={PAPER} size={44} exitAt={r(113)} />
+            <Toon who="relative1" x={-3.3} z={-0.5} y={-0.2} sit face={0.25} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={1} />
+            <Toon who="relative2" x={-1.7} z={-0.5} y={-0.2} sit face={0.2} expr="neutral" exprAt={[{ at: r(111), expr: "laugh" }, { at: r(113), expr: "happy" }]} seed={2} />
+            <Toon who="maya" x={-0.1} z={-0.5} y={-0.2} sit face={0.1} expr="neutral" exprAt={[{ at: r(111.2), expr: "happy" }]} seed={3} />
+            <Toon who="derek" x={1.6} z={-0.5} y={-0.2} sit face={0.3} expr="smug" exprAt={[{ at: r(108.6), expr: "laugh" }, { at: r(112.8), expr: "smug" }]} arm="point" armAt={[{ at: r(112), arm: "down" }]} seed={4} />
+            <Toon who="you" x={3.3} z={-0.5} y={-0.2} sit face={-0.3} expr="neutral" exprAt={[{ at: r(111.6), expr: "laugh" }, { at: r(113.4), expr: "sad" }]} seed={5} />
           </>
         )}
+      >
+        {(r) => <Tag at={r(108.6)} x={1120} y={150} text="“So you're washing other people's socks now?”" bg={PAPER} size={44} exitAt={r(113)} />}
       </S>
 
-      <S start={115.0} end={122.0} bg="BG08" move="in" name="3 Porch">
-        {(r) => (
+      <S
+        start={115.0}
+        end={122.0}
+        name="3 Porch"
+        set={<Porch />}
+        env="night"
+        cam={{ p: [0.2, 2.8, 12.5], l: [0.2, 2.0, -1], fov: 30, to: { p: [0.2, 2.6, 10.5], l: [0.2, 1.9, -1] } }}
+        cast={(r) => (
           <>
-            <Character who="maya" x={700} expr="neutral" />
-            <Character who="you" x={1250} expr="sad" exprAt={[{ at: r(120), expr: "neutral" }]} flip />
-            <Tag at={r(119.9)} x={700} y={330} text="“Show me the numbers.”" bg={PAPER} size={50} />
+            <Toon who="maya" x={-2.2} z={0.6} y={0.42} face={0.45} expr="neutral" nods={[r(119.5)]} />
+            <Toon who="you" x={2.1} z={0.6} y={0.42} face={-0.45} expr="sad" exprAt={[{ at: r(120), expr: "neutral" }]} />
           </>
         )}
+      >
+        {(r) => <Tag at={r(119.9)} x={560} y={250} text="“Show me the numbers.”" bg={PAPER} size={50} />}
       </S>
 
-      <S start={122.0} end={159.0} bg="BG08" move="still" dim={0.5} name="3 Budget">
+      <S
+        start={122.0}
+        end={159.0}
+        name="3 Budget"
+        set={<Porch />}
+        env="night"
+        dim={0.45}
+        cam={{ p: [0, 2.6, 10], l: [0, 1.9, -1], fov: 30, to: { p: [0.4, 2.5, 9], l: [0.4, 1.9, -1] } }}
+        cast={(r) => (
+          <Toon who="maya" x={3.7} z={1.3} y={0.42} face={-0.3} expr="neutral" exprAt={[{ at: r(152.5), expr: "happy" }]} enterAt={r(149)} nods={[r(152.8)]} />
+        )}
+      >
         {(r) => (
           <>
             <BudgetList r={r} />
             <LockBox at={r(143.3)} x={1180} y={210} label="DO NOT" amount={2000} />
-            <Character who="maya" x={1700} y={1080} scale={0.8} expr="neutral" exprAt={[{ at: r(152.5), expr: "happy" }]} enterAt={r(149)} nods={[r(152.8)]} />
             <Tag at={r(152.5)} x={1420} y={760} text="Books on Sundays: FREE (1 year)" bg={PAPER} size={40} exitAt={r(156)} />
             <Tag at={r(156.3)} x={1420} y={760} text="“After that, you pay me.”" bg={colors.mustard} size={44} />
           </>
         )}
       </S>
 
-      <S start={159.0} end={164.2} bg="BG08" move="in" dim={0.7} name="3 Foreshadow">
+      <S start={159.0} end={164.2} name="3 Foreshadow" set={<BackOffice />} env="night" cam={SAFE} dim={0.35}>
         {(r) => <LockBox at={r(159.1)} x={750} y={260} label="DO NOT" amount={2000} scale={1.25} />}
       </S>
 
       {/* ================= 4. MENTOR + ECONOMICS ================= */}
-      <S start={164.2} end={171.0} bg="BG10" move="in" name="4 Broken">
+      <S
+        start={164.2}
+        end={171.0}
+        name="4 Broken"
+        set={<Laundromat state="closed" tools broken={[4, 6]} />}
+        env="dim"
+        cam={{ p: [1, 2.5, 11.5], l: [0, 1.6, -2], fov: 30, to: { p: [1.5, 2.4, 9.5], l: [0.5, 1.5, -2] } }}
+        cast={(r) => <Toon who="you" x={3.2} z={1.0} face={-0.3} expr="worried" exprAt={[{ at: r(170), expr: "angry" }]} arm="hips" />}
+      >
         {(r) => (
           <>
-            <Character who="you" x={1300} expr="worried" exprAt={[{ at: r(170), expr: "angry" }]} />
-            <Tag at={r(164.5)} x={600} y={260} text="6 of 8 washers work" bg={PAPER} size={52} />
-            <Tag at={r(170.0)} x={600} y={400} text="WRONG PART ✗" bg={RED} color={PAPER} size={56} rotate={4} />
+            <Tag at={r(164.5)} x={600} y={200} text="6 of 8 washers work" bg={PAPER} size={52} />
+            <Tag at={r(170.0)} x={600} y={340} text="WRONG PART ✗" bg={RED} color={PAPER} size={56} rotate={4} />
           </>
         )}
       </S>
 
-      <S start={171.0} end={188.0} bg="BG10" move="in" name="4 Mr. Okafor">
+      <S
+        start={171.0}
+        end={188.0}
+        name="4 Mr. Okafor"
+        set={<Laundromat state="closed" tools broken={[4, 6]} />}
+        env="dim"
+        cam={{ p: [0, 2.4, 11], l: [0, 1.6, -1.5], fov: 30, to: { p: [0, 2.3, 9.6], l: [0, 1.6, -1.5] } }}
+        cast={(r) => (
+          <>
+            <Toon who="okafor" x={-8} z={0.8} face={0.4} walk={{ to: -2.5, from: r(171.2), until: r(173.8) }} expr="neutral" exprAt={[{ at: r(186.5), expr: "smug" }]} armAt={[{ at: r(182), arm: "point" }, { at: r(185), arm: "down" }]} />
+            <Toon who="you" x={2.6} z={0.8} face={-0.4} expr="worried" exprAt={[{ at: r(185), expr: "shocked" }]} />
+          </>
+        )}
+      >
         {(r) => (
           <>
-            <Character who="okafor" x={520} expr="neutral" enter="left" enterAt={r(171.2)} exprAt={[{ at: r(186.5), expr: "smug" }]} />
-            <Character who="you" x={1380} expr="worried" exprAt={[{ at: r(185), expr: "shocked" }]} flip />
-            <Tag at={r(175.4)} x={520} y={180} text="Fixed machines here for 29 years" bg={PAPER} size={40} exitAt={r(181.5)} />
-            <Tag at={r(182.0)} x={760} y={180} text="“How many times does each machine run a day?”" bg={PAPER} size={42} exitAt={r(186.3)} />
-            <Tag at={r(186.5)} x={760} y={180} text="“Then you don't know if you have a business.”" bg={colors.mustard} size={42} />
+            <Tag at={r(175.4)} x={560} y={170} text="Fixed machines here for 29 years" bg={PAPER} size={40} exitAt={r(181.5)} />
+            <Tag at={r(182.0)} x={760} y={170} text="“How many times does each machine run a day?”" bg={PAPER} size={42} exitAt={r(186.3)} />
+            <Tag at={r(186.5)} x={760} y={170} text="“Then you don't know if you have a business.”" bg={colors.mustard} size={42} />
           </>
         )}
       </S>
 
-      <S start={188.0} end={216.0} bg="BG11" move="still" name="4 Turns">
+      <S start={188.0} end={216.0} name="4 Turns" set={<Laundromat state="open" spin={[1, 2, 3, 5, 6, 7]} />} env="day" cam={WASHERS} dim={0.3}>
         {(r) => (
           <>
             <Tag at={r(191.3)} x={960} y={110} text="1 · TURNS" size={70} />
@@ -201,7 +302,15 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={216.0} end={234.0} bg="BG11" move="still" name="4 Cost per load">
+      <S
+        start={216.0}
+        end={234.0}
+        name="4 Cost per load"
+        set={<Laundromat state="open" spin={[6, 7, 8]} />}
+        env="day"
+        dim={0.4}
+        cam={{ p: [4.0, 2.2, 4.5], l: [5.5, 1.4, -4], fov: 34, to: { p: [2.5, 2.2, 4.5], l: [3.5, 1.2, -4] } }}
+      >
         {(r) => (
           <>
             <Tag at={r(216.3)} x={960} y={110} text="2 · COST PER LOAD" size={70} />
@@ -224,7 +333,16 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={234.0} end={260.5} bg="BG11" move="still" name="4 Break-even">
+      <S
+        start={234.0}
+        end={260.5}
+        name="4 Break-even"
+        set={<Laundromat state="open" spin={[2, 5]} />}
+        env="day"
+        dim={0.4}
+        cam={{ p: [0, 6, 13], l: [0, 1.0, -2], fov: 32, to: { p: [0, 5, 11], l: [0, 1.0, -2] } }}
+        cast={(r) => <Toon who="you" x={4.6} z={2.2} face={-0.3} expr="worried" enterAt={r(249.8)} />}
+      >
         {(r) => (
           <>
             <Tag at={r(234.1)} x={960} y={110} text="3 · BREAK-EVEN" size={70} />
@@ -232,13 +350,12 @@ export const Ep01Laundromat: React.FC = () => {
             <MeterBar at={r(241.0)} x={360} y={420} w={1200} value={16} max={30} target={16} targetLabel="16 loads/day" label="Loads per day you need" />
             <Tag at={r(245.4)} x={1250} y={700} text="Above = yours" bg={GREEN} color={PAPER} size={52} />
             <Tag at={r(247.4)} x={650} y={700} text="Below = your pocket" bg={RED} color={PAPER} size={52} />
-            <Character who="you" x={1700} y={1080} scale={0.75} expr="worried" enterAt={r(249.8)} />
             <Banner at={r(254.2)} text="Illustrative numbers. Real costs vary by city and building." dur={sec(6)} />
           </>
         )}
       </S>
 
-      <S start={260.5} end={292.0} bg="BG11" move="still" dim={0.35} name="4 Warning signs + rules">
+      <S start={260.5} end={292.0} name="4 Warning signs + rules" set={<BackOffice />} env="night" cam={OFFICE_DIM} dim={0.35}>
         {(r) => (
           <>
             <HandList
@@ -274,60 +391,99 @@ export const Ep01Laundromat: React.FC = () => {
       </S>
 
       {/* ================= 5. MOTTO ================= */}
-      <S start={292.0} end={299.6} bg="BG10" move="in" dim={0.55} name="5 Motto">
+      <S
+        start={292.0}
+        end={299.6}
+        name="5 Motto"
+        set={<Laundromat state="closed" tools />}
+        env="dim"
+        dim={0.5}
+        cam={{ p: [-2, 2.3, 9], l: [-2, 1.7, -1], fov: 30, to: { p: [-2, 2.2, 7.5], l: [-2, 1.7, -1] } }}
+        cast={() => <Toon who="okafor" x={-5.0} z={0.5} face={0.35} expr="neutral" arm="think" />}
+      >
         {(r) => (
-          <>
-            <Character who="okafor" x={260} y={1080} scale={0.8} expr="neutral" />
-            <Kinetic
-              y={250}
-              lines={[
-                { at: r(295.2), text: "Know your turns." },
-                { at: r(296.9), text: "Guard your cash." },
-                { at: r(298.0), text: "Build the routine.", color: colors.mustard },
-              ]}
-            />
-          </>
+          <Kinetic
+            y={250}
+            lines={[
+              { at: r(295.2), text: "Know your turns." },
+              { at: r(296.9), text: "Guard your cash." },
+              { at: r(298.0), text: "Build the routine.", color: colors.mustard },
+            ]}
+          />
         )}
       </S>
 
-      <S start={299.6} end={304.2} bg="BG10" move="in" name="5 Invoice">
+      <S
+        start={299.6}
+        end={304.2}
+        name="5 Invoice"
+        set={<Laundromat state="closed" tools />}
+        env="dim"
+        cam={{ p: [0, 2.4, 10], l: [0, 1.6, -0.5], fov: 30, to: { p: [0, 2.3, 9], l: [0, 1.6, -0.5] } }}
+        cast={() => (
+          <>
+            <Toon who="okafor" x={-2.3} z={0.6} face={0.4} expr="smug" arm="point" />
+            <Toon who="you" x={2.3} z={0.6} face={-0.4} expr="shocked" />
+          </>
+        )}
+      >
         {(r) => (
           <>
-            <Character who="okafor" x={600} expr="smug" arm="point" />
-            <Character who="you" x={1350} expr="shocked" flip />
-            <Tag at={r(299.8)} x={960} y={240} text="INVOICE: $80" bg={PAPER} size={64} />
-            <Tag at={r(302.0)} x={960} y={370} text="Not a cent less." bg={colors.mustard} size={50} rotate={3} />
+            <Tag at={r(299.8)} x={960} y={200} text="INVOICE: $80" bg={PAPER} size={64} />
+            <Tag at={r(302.0)} x={960} y={330} text="Not a cent less." bg={colors.mustard} size={50} rotate={3} />
           </>
         )}
       </S>
 
       {/* ================= 6. EFFORT ================= */}
-      <S start={304.2} end={314.5} bg="BG12" move="in" name="6 Opening days">
+      <S
+        start={304.2}
+        end={314.5}
+        name="6 Opening days"
+        set={<Laundromat state="open" spin={[2, 5, 7]} />}
+        env="day"
+        cam={{ p: [-1, 2.6, 12], l: [-1, 1.6, -2], fov: 30, to: { p: [0, 2.4, 10], l: [0, 1.6, -2] } }}
+        cast={(r) => <Toon who="you" x={3.4} z={1.2} face={-0.25} expr="tired" exprAt={[{ at: r(307.9), expr: "happy" }, { at: r(311.5), expr: "tired" }]} />}
+      >
         {(r) => (
           <>
-            <Character who="you" x={1400} expr="tired" exprAt={[{ at: r(307.9), expr: "happy" }, { at: r(311.5), expr: "tired" }]} />
-            <Tag at={r(307.9)} x={600} y={300} text="Day 1: 11 loads" bg={PAPER} size={56} />
-            <Tag at={r(309.4)} x={600} y={430} text="Day 9: 14 loads" bg={PAPER} size={56} rotate={2} />
-            <Tag at={r(311.6)} x={600} y={560} text="Sleeping in the back office" bg={colors.mustard} size={44} />
+            <Tag at={r(307.9)} x={600} y={260} text="Day 1: 11 loads" bg={PAPER} size={56} />
+            <Tag at={r(309.4)} x={600} y={390} text="Day 9: 14 loads" bg={PAPER} size={56} rotate={2} />
+            <Tag at={r(311.6)} x={600} y={520} text="Sleeping in the back office" bg={colors.mustard} size={44} />
           </>
         )}
       </S>
 
-      <S start={314.5} end={329.0} bg="BG12" move="still" name="6 Under break-even">
+      <S
+        start={314.5}
+        end={329.0}
+        name="6 Under break-even"
+        set={<Laundromat state="open" spin={[3]} />}
+        env="day"
+        dim={0.2}
+        cam={{ p: [0, 2.5, 11.5], l: [0, 1.6, -2], fov: 30 }}
+        cast={(r) => <Toon who="you" x={4.7} z={1.3} face={-0.3} expr="worried" exprAt={[{ at: r(326.8), expr: "neutral" }]} />}
+      >
         {(r) => (
           <>
             <MeterBar at={r(315.8)} x={300} y={300} w={1100} value={12} max={30} target={16} targetLabel="break-even: 16" label="Average loads / day" />
             <Tag at={r(319.2)} x={850} y={560} text="Paid from your paycheck" bg={RED} color={PAPER} size={50} />
             <Tag at={r(324.3)} x={850} y={690} text="Nothing's broken. Turns are just low." bg={PAPER} size={44} />
-            <Character who="you" x={1650} expr="worried" exprAt={[{ at: r(326.8), expr: "neutral" }]} />
           </>
         )}
       </S>
 
-      <S start={329.0} end={339.3} bg="BG13" move="left" name="6 Flyers">
+      <S
+        start={329.0}
+        end={339.3}
+        name="6 Flyers"
+        set={<StreetFront state="open" flyers />}
+        env="day"
+        cam={{ p: [-3.5, 2.4, 13], l: [-3, 2.2, -1], fov: 30, to: { p: [-0.5, 2.4, 12.5], l: [-0.5, 2.2, -1] } }}
+        cast={(r) => <Toon who="you" x={-4.2} y={0.12} z={1.8} face={0.2} expr="happy" arm="wave" armAt={[{ at: r(332), arm: "point" }]} />}
+      >
         {(r) => (
           <>
-            <Character who="you" x={760} expr="happy" />
             <Tag at={r(329.4)} x={1300} y={200} text="FLYERS" size={56} />
             <Tag at={r(330.8)} x={1500} y={320} text="A BENCH" bg={PAPER} size={56} rotate={3} />
             <Tag at={r(332.2)} x={1300} y={440} text="FREE WI-FI" size={56} />
@@ -337,24 +493,43 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={339.3} end={351.0} bg="BG14" move="in" name="6 Mrs. Lin">
+      <S
+        start={339.3}
+        end={351.0}
+        name="6 Mrs. Lin"
+        set={<Laundromat state="night" spin={[1, 3]} />}
+        env="night"
+        cam={{ p: [0, 2.4, 11.5], l: [0, 1.6, -2], fov: 30, to: { p: [0.5, 2.3, 10], l: [0.5, 1.6, -2] } }}
+        cast={(r) => (
+          <>
+            <Toon who="you" x={-3.0} z={0.9} face={0.35} expr="neutral" exprAt={[{ at: r(345.5), expr: "happy" }]} />
+            <Toon who="lin" x={9} z={0.9} walk={{ to: 1.6, from: r(340.0), until: r(342.6) }} face={-0.35} expr="tired" exprAt={[{ at: r(345.3), expr: "happy" }]} />
+            <Toon who="stranger1" x={3.9} z={-0.6} face={-0.2} expr="happy" enterAt={r(348.6)} seed={7} />
+            <Toon who="stranger2" x={5.4} z={-0.2} face={-0.3} expr="neutral" enterAt={r(349.2)} seed={9} />
+          </>
+        )}
+      >
         {(r) => (
           <>
-            <Character who="you" x={500} expr="neutral" exprAt={[{ at: r(345.5), expr: "happy" }]} />
-            <Character who="lin" x={1250} expr="tired" enter="right" enterAt={r(340.0)} exprAt={[{ at: r(345.3), expr: "happy" }]} />
-            <Tag at={r(341.0)} x={1250} y={180} text="11:40 PM" size={56} />
-            <Tag at={r(343.6)} x={1250} y={300} text="3 loads" bg={PAPER} size={50} />
-            <Tag at={r(345.3)} x={900} y={180} text="Every Tuesday" bg={PAPER} size={46} rotate={3} />
-            <Character who="lin" x={1520} scale={0.85} expr="happy" enterAt={r(348.6)} seed={7} />
-            <Character who="lin" x={1750} scale={0.82} expr="neutral" enterAt={r(349.2)} seed={9} />
+            <Tag at={r(341.0)} x={1250} y={150} text="11:40 PM" size={56} />
+            <Tag at={r(343.6)} x={1250} y={270} text="3 loads" bg={PAPER} size={50} />
+            <Tag at={r(345.3)} x={880} y={150} text="Every Tuesday" bg={PAPER} size={46} rotate={3} />
           </>
         )}
       </S>
 
-      <S start={351.0} end={363.0} bg="BG14" move="still" dim={0.25} name="6 Day 90">
+      <S
+        start={351.0}
+        end={363.0}
+        name="6 Day 90"
+        set={<Laundromat state="night" spin={[1, 2, 4, 6, 8]} />}
+        env="night"
+        dim={0.25}
+        cam={{ p: [-2, 2.4, 9.5], l: [-2.4, 1.6, -1], fov: 30, to: { p: [-2.2, 2.3, 8.5], l: [-2.4, 1.6, -1] } }}
+        cast={() => <Toon who="you" x={-4.6} z={0.8} face={0.25} expr="tired" />}
+      >
         {(r) => (
           <>
-            <Character who="you" x={420} expr="tired" />
             <Tag at={r(351.3)} x={900} y={250} text="19 loads / day" bg={PAPER} size={56} />
             <Tag at={r(355.5)} x={900} y={380} text="Profit: ~$400" bg={GREEN} color={PAPER} size={56} />
             <HoursGauge at={r(357.6)} x={1300} y={200} hours={78} />
@@ -363,10 +538,19 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={363.0} end={379.0} bg="BG12" move="in" name="6 Year 1 + dryer">
+      <S
+        start={363.0}
+        end={379.0}
+        name="6 Year 1 + dryer"
+        set={<Laundromat state="open" spin={[1, 2, 3, 5, 7, 8]} />}
+        env="day"
+        cam={{ p: [-2, 2.4, 10], l: [-2.4, 1.6, -1], fov: 30, to: { p: [-2, 2.3, 9], l: [-2.4, 1.6, -1] } }}
+        cast={(r) => (
+          <Toon who="youOwner" x={-4.6} z={0.8} face={0.25} expr="happy" exprAt={[{ at: r(369.5), expr: "shocked" }, { at: r(374.8), expr: "neutral" }]} jump={[r(368.2)]} />
+        )}
+      >
         {(r) => (
           <>
-            <Character who="youOwner" x={420} expr="happy" exprAt={[{ at: r(369.5), expr: "shocked" }, { at: r(374.8), expr: "neutral" }]} />
             <Tag at={r(364.3)} x={900} y={220} text="30 loads / day" bg={PAPER} size={52} exitAt={r(369.3)} />
             <Tag at={r(366.0)} x={900} y={340} text="Profit ≈ $1,700 / month" bg={GREEN} color={PAPER} size={52} exitAt={r(369.3)} />
             <Tag at={r(368.0)} x={900} y={460} text="Quit the warehouse ✓" bg={colors.mustard} size={52} exitAt={r(369.3)} />
@@ -390,7 +574,15 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={391.0} end={400.0} bg="BG15" move="in" name="6 Idle hours">
+      <S
+        start={391.0}
+        end={400.0}
+        name="6 Idle hours"
+        set={<Laundromat state="open" />}
+        env="day"
+        dim={0.3}
+        cam={{ p: [0, 6.5, 10], l: [0, 0.8, -3], fov: 34, to: { p: [0, 6, 9], l: [0, 0.8, -3] } }}
+      >
         {(r) => (
           <>
             <IdleChart at={r(394.5)} />
@@ -399,7 +591,7 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={400.0} end={427.2} bg="BG15" move="still" dim={0.55} name="6 Two paths">
+      <S start={400.0} end={427.2} name="6 Two paths" set={<BackOffice />} env="night" cam={OFFICE_DIM} dim={0.5}>
         {(r) => (
           <TwoPaths
             at={r(402.4)}
@@ -412,39 +604,64 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={427.2} end={434.0} bg="BG16" move="in" name="6 Wash and fold">
+      <S
+        start={427.2}
+        end={434.0}
+        name="6 Wash and fold"
+        set={<Laundromat state="open" fold spin={[1, 2, 3, 4, 5, 6]} />}
+        env="day"
+        cam={{ p: [-1, 2.5, 10.5], l: [-1, 1.5, -1], fov: 30, to: { p: [-0.6, 2.4, 9.5], l: [-0.6, 1.5, -1] } }}
+        cast={() => (
+          <>
+            <Toon who="rosa" x={-3.6} z={-0.8} face={0.2} expr="happy" />
+            <Toon who="youOwner" x={2.6} z={1.1} face={-0.3} expr="happy" arm="hips" />
+          </>
+        )}
+      >
         {(r) => (
           <>
-            <Character who="rosa" x={560} expr="happy" />
-            <Character who="youOwner" x={1450} expr="happy" />
-            <Tag at={r(427.6)} x={1000} y={220} text="Wash & fold: +$1,800 / month" bg={GREEN} color={PAPER} size={54} />
-            <Tag at={r(430.5)} x={1000} y={350} text="Turns: 4 → almost 6" bg={PAPER} size={54} rotate={2} />
+            <Tag at={r(427.6)} x={1050} y={170} text="Wash & fold: +$1,800 / month" bg={GREEN} color={PAPER} size={54} />
+            <Tag at={r(430.5)} x={1050} y={300} text="Turns: 4 → almost 6" bg={PAPER} size={54} rotate={2} />
           </>
         )}
       </S>
 
       {/* ================= 7. CRISIS ================= */}
-      <S start={434.0} end={441.5} bg="BG15" move="in" name="7 Letter">
+      <S
+        start={434.0}
+        end={441.5}
+        name="7 Letter"
+        set={<BackOffice />}
+        env="night"
+        cam={OFFICE}
+        cast={(r) => <Toon who="youOwner" x={2.7} z={-2.6} face={-0.2} expr="neutral" exprAt={[{ at: r(438), expr: "shocked" }]} />}
+      >
+        {(r) => <Letter at={r(435.9)} x={260} y={150} title="Water & sewer rates go up next month" stamp="+35%" stampAt={r(437.8)} />}
+      </S>
+
+      <S
+        start={441.5}
+        end={450.0}
+        name="7 Heater + Rosa"
+        set={<Basement alarmFrom={sec(443.4 - 441.5)} />}
+        env="dim"
+        cam={{ p: [0.5, 2.4, 9.5], l: [-0.3, 1.6, -2], fov: 32, shake: 1, to: { p: [0.5, 2.3, 8.3], l: [-0.3, 1.6, -2] } }}
+        cast={(r) => (
+          <>
+            <Toon who="youOwner" x={3.0} z={0.6} face={-0.35} expr="shocked" exprAt={[{ at: r(446), expr: "worried" }]} />
+            <Toon who="rosa" x={-4.4} z={0.8} face={0.4} expr="sad" arm="wave" enterAt={r(445.4)} />
+          </>
+        )}
+      >
         {(r) => (
           <>
-            <Letter at={r(435.9)} x={300} y={150} title="Water & sewer rates go up next month" stamp="+35%" stampAt={r(437.8)} />
-            <Character who="youOwner" x={1450} expr="neutral" exprAt={[{ at: r(438), expr: "shocked" }]} />
+            <Tag at={r(443.4)} x={760} y={150} text="Water heater: $3,800" bg={RED} color={PAPER} size={60} />
+            <Tag at={r(446.4)} x={420} y={300} text="Rosa is moving away" bg={PAPER} size={46} />
           </>
         )}
       </S>
 
-      <S start={441.5} end={450.0} bg="BG17" move="shake" name="7 Heater + Rosa">
-        {(r) => (
-          <>
-            <Tag at={r(443.4)} x={700} y={220} text="Water heater: $3,800" bg={RED} color={PAPER} size={60} />
-            <Character who="youOwner" x={1500} expr="shocked" exprAt={[{ at: r(446), expr: "worried" }]} />
-            <Character who="rosa" x={900} expr="sad" arm="up" enter="left" enterAt={r(445.4)} />
-            <Tag at={r(446.4)} x={900} y={420} text="Rosa is moving away" bg={PAPER} size={46} />
-          </>
-        )}
-      </S>
-
-      <S start={450.0} end={459.0} bg="BG18" move="in" dim={0.35} name="7 Minus">
+      <S start={450.0} end={459.0} name="7 Minus" set={<BackOffice />} env="night" cam={OFFICE_DIM} dim={0.45}>
         {(r) => (
           <>
             <CashLine at={r(450.2)} x={260} y={300} w={1000} h={480} points={[1300, 1600, 1500, 1800, 1700, -2100]} min={-3000} max={3000} drawDur={sec(6)} />
@@ -455,7 +672,16 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={459.0} end={471.0} bg="BG15" move="in" name="7 Notebook saves">
+      <S
+        start={459.0}
+        end={471.0}
+        name="7 Notebook saves"
+        set={<BackOffice />}
+        env="night"
+        dim={0.15}
+        cam={OFFICE}
+        cast={(r) => <Toon who="youOwner" x={2.7} z={-2.6} face={-0.2} expr="neutral" exprAt={[{ at: r(469.5), expr: "happy" }]} nods={[r(469.6)]} />}
+      >
         {(r) => (
           <>
             <HandList
@@ -471,14 +697,13 @@ export const Ep01Laundromat: React.FC = () => {
                 { at: r(466.0), text: "Sign on the wall explains why" },
               ]}
             />
-            <Tag at={r(467.5)} x={1350} y={300} text="2 complaints" bg={PAPER} size={54} />
-            <Tag at={r(469.4)} x={1350} y={430} text="Nobody leaves." bg={GREEN} color={PAPER} size={60} rotate={2} />
-            <Character who="youOwner" x={1650} y={1080} scale={0.8} expr="neutral" exprAt={[{ at: r(469.5), expr: "happy" }]} />
+            <Tag at={r(467.5)} x={1250} y={180} text="2 complaints" bg={PAPER} size={54} />
+            <Tag at={r(469.4)} x={1250} y={300} text="Nobody leaves." bg={GREEN} color={PAPER} size={60} rotate={2} />
           </>
         )}
       </S>
 
-      <S start={471.0} end={483.0} bg="BG15" move="still" dim={0.6} name="7 DO NOT opens">
+      <S start={471.0} end={483.0} name="7 DO NOT opens" set={<BackOffice safeOpen={sec(477.4 - 471)} />} env="night" cam={SAFE} dim={0.3}>
         {(r) => (
           <>
             <LockBox at={r(471.1)} x={710} y={180} label="DO NOT" amount={7200} amountFrom={4000} countAt={r(472.0)} openAt={r(477.4)} scale={1.15} note="3 months of fixed costs" />
@@ -488,54 +713,85 @@ export const Ep01Laundromat: React.FC = () => {
       </S>
 
       <S start={483.0} end={494.0} name="7 Other timeline">
-        {(r) => <OtherTimeline r={r} />}
+        {(r) => <OtherTimeline r={r} dur={sec(494 - 483)} />}
       </S>
 
-      <S start={494.0} end={501.0} bg="BG14" move="in" name="7 Refill">
+      <S
+        start={494.0}
+        end={501.0}
+        name="7 Refill"
+        set={<Laundromat state="night" spin={[1, 2, 3, 4, 5, 6, 7, 8]} />}
+        env="night"
+        cam={WIDE}
+        cast={() => <Toon who="youOwner" x={-3.4} z={1.0} face={0.3} expr="happy" arm="hips" />}
+      >
         {(r) => (
           <>
-            <Character who="youOwner" x={500} expr="happy" />
-            <Tag at={r(494.3)} x={1100} y={260} text="Not in this one." bg={PAPER} size={60} />
-            <Tag at={r(496.4)} x={1150} y={400} text="Refill: $200 / week × 7 months" bg={GREEN} color={PAPER} size={50} rotate={2} />
+            <Tag at={r(494.3)} x={1150} y={220} text="Not in this one." bg={PAPER} size={60} />
+            <Tag at={r(496.4)} x={1200} y={360} text="Refill: $200 / week × 7 months" bg={GREEN} color={PAPER} size={50} rotate={2} />
           </>
         )}
       </S>
 
       {/* ================= 8. RESULTS ================= */}
-      <S start={501.0} end={519.0} bg="BG12" move="in" name="8 Systems">
-        {(r) => (
+      <S
+        start={501.0}
+        end={519.0}
+        name="8 Systems"
+        set={<Laundromat state="open" fold spin={[1, 3, 4, 6, 7]} />}
+        env="day"
+        cam={{ p: [1, 2.4, 11], l: [1, 1.6, -1], fov: 30, to: { p: [1.4, 2.3, 9.8], l: [1.4, 1.6, -1] } }}
+        cast={(r) => (
           <>
-            <HandList
-              at={r(503.5)}
-              x={120}
-              y={170}
-              w={820}
-              paper="notebook"
-              title="Systems"
-              lines={[
-                { at: r(504.4), text: "✓ 12-page procedures binder" },
-                { at: r(510.8), text: "✓ 1 parts supplier" },
-                { at: r(512.3), text: "✓ 1 weekly cost sheet" },
-                { at: r(514.4), text: "✓ 1 manager: Daniel" },
-              ]}
-            />
-            <Character who="daniel" x={1300} expr="happy" enter="right" enterAt={r(515.0)} />
-            <Character who="youOwner" x={1650} expr="happy" nods={[r(516.5)]} />
+            <Toon who="daniel" x={10} z={1.2} walk={{ to: 2.3, from: r(515.0), until: r(517.4) }} face={-0.25} expr="happy" />
+            <Toon who="youOwner" x={4.6} z={1.0} face={-0.3} expr="happy" nods={[r(516.5)]} />
           </>
+        )}
+      >
+        {(r) => (
+          <HandList
+            at={r(503.5)}
+            x={120}
+            y={170}
+            w={820}
+            paper="notebook"
+            title="Systems"
+            lines={[
+              { at: r(504.4), text: "✓ 12-page procedures binder" },
+              { at: r(510.8), text: "✓ 1 parts supplier" },
+              { at: r(512.3), text: "✓ 1 weekly cost sheet" },
+              { at: r(514.4), text: "✓ 1 manager: Daniel" },
+            ]}
+          />
         )}
       </S>
 
-      <S start={519.0} end={526.3} bg="BG20" move="in" name="8 Map 1-2">
-        {(r) => (
+      <S
+        start={519.0}
+        end={526.3}
+        name="8 Map 1-2"
+        env="day"
+        cam={MAP}
+        set={<CityMap />}
+        cast={(r) => (
           <>
-            <MapPin at={r(519.2)} x={620} y={520} label="#1" />
-            <MapPin at={r(520.4)} x={1150} y={400} label="#2 · counted 2 weeks ✓" />
-            <Tag at={r(525.0)} x={1150} y={720} text="It works." bg={GREEN} color={PAPER} size={56} />
+            <Pin3D p={[-5.4, 0, 1.8]} at={r(519.2)} label="#1" />
+            <Pin3D p={[1.8, 0, -1.8]} at={r(520.4)} label="#2 ✓" color={GREEN} />
           </>
         )}
+      >
+        {(r) => <Tag at={r(525.0)} x={1150} y={820} text="It works." bg={GREEN} color={PAPER} size={56} />}
       </S>
 
-      <S start={526.3} end={538.0} bg="BG22" move="in" name="8 The failure">
+      <S
+        start={526.3}
+        end={538.0}
+        name="8 The failure"
+        set={<Laundromat state="abandoned" broken={[1, 4, 7]} />}
+        env="dim"
+        desaturate
+        cam={{ p: [0, 2.6, 12], l: [0, 1.6, -2], fov: 30, to: { p: [0, 2.4, 10], l: [0, 1.6, -2] } }}
+      >
         {(r) => (
           <>
             <Tag at={r(526.8)} x={960} y={200} text="#3 · cheap rent · no counting" bg={PAPER} size={54} />
@@ -546,7 +802,7 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={538.0} end={545.0} bg="BG11" move="still" dim={0.35} name="8 Fifth line">
+      <S start={538.0} end={545.0} name="8 Fifth line" set={<BackOffice />} env="night" cam={OFFICE_DIM} dim={0.4}>
         {(r) => (
           <HandList
             at={0}
@@ -566,67 +822,103 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={545.0} end={555.0} bg="BG20" move="out" name="8 Map 3-4">
-        {(r) => (
+      <S
+        start={545.0}
+        end={555.0}
+        name="8 Map 3-4"
+        env="day"
+        cam={{ p: [0, 12, 11], l: [0, 0, 1], fov: 34, to: { p: [0, 15, 15], l: [0, 0, 1] } }}
+        set={<CityMap />}
+        cast={(r) => (
           <>
-            <MapPin at={0} x={620} y={520} label="#1" />
-            <MapPin at={0} x={1150} y={400} label="#2" />
-            <MapPin at={r(545.6)} x={1450} y={680} label="#3 · counted 3 weeks ✓" color={GREEN} />
-            <MapPin at={r(550.4)} x={820} y={800} label="#4 + hotel pickup" color={GREEN} />
+            <Pin3D p={[-5.4, 0, 1.8]} at={-30} label="#1" />
+            <Pin3D p={[1.8, 0, -1.8]} at={-30} label="#2" color={GREEN} />
+            <Pin3D p={[5.4, 0, 3.6]} at={r(545.6)} label="#3 ✓" color={GREEN} />
+            <Pin3D p={[-1.8, 0, 5.4]} at={r(550.4)} label="#4 + hotels" color={GREEN} />
           </>
         )}
-      </S>
+      />
 
       {/* ================= 9. REVEAL + CALLBACK ================= */}
-      <S start={555.0} end={563.0} bg="BG14" move="in" name="9 Year 8">
-        {(r) => (
-          <>
-            <Character who="youLate" x={1300} expr="happy" />
-            <Tag at={r(556.2)} x={650} y={260} text="Tuesday · 11:40 PM" bg={PAPER} size={56} />
-          </>
-        )}
+      <S
+        start={555.0}
+        end={563.0}
+        name="9 Year 8"
+        set={<Laundromat state="night" spin={[1, 2, 3, 4, 5, 6, 7, 8]} />}
+        env="night"
+        cam={WIDE}
+        cast={() => <Toon who="youLate" x={3.0} z={1.0} face={-0.3} expr="happy" />}
+      >
+        {(r) => <Tag at={r(556.2)} x={650} y={220} text="Tuesday · 11:40 PM" bg={PAPER} size={56} />}
       </S>
 
-      <S start={563.0} end={589.0} bg="BG23" move="still" name="9 What nobody saw">
+      <S
+        start={563.0}
+        end={589.0}
+        name="9 What nobody saw"
+        set={<Laundromat state="night" spin={[2, 4, 6]} />}
+        env="night"
+        dim={0.55}
+        cam={{ p: [-4, 3.2, 12.5], l: [0, 1.5, -2], fov: 30, to: { p: [4, 3.2, 12.5], l: [0, 1.5, -2] } }}
+      >
         {(r) => <RevealTable r={r} />}
       </S>
 
-      <S start={589.0} end={591.5} bg="BG15" move="in" dim={0.4} name="9 Montage 1">
+      <S start={589.0} end={591.5} name="9 Montage 1" set={<BackOffice />} env="night" dim={0.4} cam={{ p: [-0.3, 2.8, 2.4], l: [-0.3, 1.0, -1.6], fov: 34, to: { p: [-0.3, 2.5, 1.6], l: [-0.3, 1.0, -1.6] } }}>
         {() => <Tag at={0} x={960} y={540} text="The Sunday nights" bg={PAPER} size={70} />}
       </S>
-      <S start={591.5} end={593.2} bg="BG22" move="in" dim={0.4} name="9 Montage 2">
+      <S start={591.5} end={593.2} name="9 Montage 2" set={<Laundromat state="abandoned" />} env="dim" desaturate dim={0.4} cam={WIDE}>
         {() => <Tag at={0} x={960} y={540} text="–$11,000" bg={RED} color={PAPER} size={100} />}
       </S>
-      <S start={593.2} end={595.6} bg="BG18" move="in" dim={0.4} name="9 Montage 3">
+      <S start={593.2} end={595.6} name="9 Montage 3" set={<Basement />} env="dim" dim={0.4} cam={{ p: [0.5, 2.4, 9], l: [-0.5, 1.6, -2], fov: 32, shake: 1 }}>
         {() => <Tag at={0} x={960} y={540} text="–$2,100" bg={RED} color={PAPER} size={100} rotate={3} />}
       </S>
-      <S start={595.6} end={598.0} bg="BG14" move="in" dim={0.4} name="9 Montage 4">
+      <S start={595.6} end={598.0} name="9 Montage 4" set={<Laundromat state="night" spin={[1, 2]} />} env="night" dim={0.4} cam={WIDE}>
         {() => <Tag at={0} x={960} y={540} text="≈ $1.20 an hour" bg={PAPER} size={90} />}
       </S>
 
-      <S start={598.0} end={613.0} bg="BG14" move="still" name="9 Derek returns">
-        {(r) => (
+      <S
+        start={598.0}
+        end={613.0}
+        name="9 Derek returns"
+        set={<Laundromat state="night" spin={[1, 3, 4, 6]} />}
+        env="night"
+        cam={{ p: [0, 2.4, 11.5], l: [0, 1.6, -1.5], fov: 30, to: { p: [0, 2.3, 10], l: [0, 1.6, -1.5] } }}
+        cast={(r) => (
           <>
-            <Character who="youLate" x={460} expr="neutral" nods={[r(611.4)]} />
-            <Character
+            <Toon who="youLate" x={-3.2} z={0.9} face={0.35} expr="neutral" nods={[r(611.4)]} />
+            <Toon
               who="derek"
-              x={2200}
-              expr="neutral"
-              enter="none"
-              walkTo={1200}
-              walkFrames={[r(599.2), r(602.5)]}
+              x={10}
+              z={0.9}
+              walk={{ to: 1.4, from: r(599.2), until: r(602.5) }}
+              face={-0.35}
               nods={[r(610.6)]}
+              expr="neutral"
               exprAt={[{ at: r(604), expr: "sad" }, { at: r(610.4), expr: "neutral" }]}
             />
-            <Tag at={r(599.6)} x={1200} y={170} text="His washer at home broke." bg={PAPER} size={44} exitAt={r(605)} />
-            <Tag at={r(606.0)} x={1500} y={260} text="Machine #4" size={52} exitAt={r(609.5)} />
-            <Tag at={r(607.3)} x={1500} y={380} text="waits…" bg={PAPER} size={46} exitAt={r(609.5)} />
-            <Tag at={r(608.3)} x={1500} y={480} text="folds." bg={PAPER} size={46} exitAt={r(609.5)} />
+          </>
+        )}
+      >
+        {(r) => (
+          <>
+            <Tag at={r(599.6)} x={1200} y={150} text="His washer at home broke." bg={PAPER} size={44} exitAt={r(605)} />
+            <Tag at={r(606.0)} x={1500} y={170} text="Machine #4" size={52} exitAt={r(609.5)} />
+            <Tag at={r(607.3)} x={1500} y={290} text="waits…" bg={PAPER} size={46} exitAt={r(609.5)} />
+            <Tag at={r(608.3)} x={1500} y={390} text="folds." bg={PAPER} size={46} exitAt={r(609.5)} />
           </>
         )}
       </S>
 
-      <S start={613.0} end={631.5} bg="BG24" move="in" name="9 The frames">
+      <S
+        start={613.0}
+        end={631.5}
+        name="9 The frames"
+        set={<BackOffice />}
+        env="night"
+        dim={0.3}
+        cam={{ p: [-3.0, 3.0, 4], l: [-3.4, 2.9, -4.4], fov: 34, to: { p: [-3.2, 3.0, 2.6], l: [-3.4, 2.9, -4.4] } }}
+      >
         {(r) => (
           <>
             <CardboardSign at={r(615.4)} x={330} y={200} scale={0.85} />
@@ -657,9 +949,17 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={631.5} end={635.3} bg="BG14" move="in" dim={0.72} name="9 Lights off">
-        {() => <Character who="youLate" x={600} scale={0.9} expr="happy" exitAt={sec(1.5)} />}
-      </S>
+      <S
+        start={631.5}
+        end={635.3}
+        name="9 Lights off"
+        set={<Laundromat state="night" />}
+        env="night"
+        exposure={0.6}
+        dim={0.35}
+        cam={WIDE}
+        cast={() => <Toon who="youLate" x={-1.5} z={1.0} face={-1.2} expr="happy" walk={{ to: -9, from: sec(0.4), until: sec(3.6) }} />}
+      />
 
       {/* ================= 10. OUTRO ================= */}
       <S start={635.3} end={648.0} name="10 Disclaimer">
@@ -674,7 +974,15 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={648.0} end={657.0} bg="BG14" move="in" dim={0.6} name="10 Question">
+      <S
+        start={648.0}
+        end={657.0}
+        name="10 Question"
+        set={<StreetFront state="night" />}
+        env="night"
+        dim={0.5}
+        cam={{ p: [0, 2.8, 16], l: [0, 2.8, -2], fov: 32, to: { p: [0, 2.6, 12.5], l: [0, 2.7, -2] } }}
+      >
         {(r) => (
           <>
             <Kinetic y={300} size={80} lines={[{ at: r(649.0), text: "If you had $10,000," }, { at: r(650.2), text: "what business would you start?", color: colors.mustard }]} />
@@ -683,15 +991,21 @@ export const Ep01Laundromat: React.FC = () => {
         )}
       </S>
 
-      <S start={657.0} end={EP01_SECONDS} bg="BG14" move="still" dim={0.6} name="10 Next episode">
+      <S
+        start={657.0}
+        end={EP01_SECONDS}
+        name="10 Next episode"
+        set={<StreetFront state="night" />}
+        env="night"
+        dim={0.6}
+        cam={{ p: [0, 2.6, 12.5], l: [0, 2.7, -2], fov: 32, to: { p: [-1, 2.8, 14], l: [0, 2.8, -2] } }}
+      >
         {(r) => (
           <>
             <SubscribeCTA at={r(657.1)} dur={sec(9)} text="New story every episode." />
             <Card at={r(659.4)} x={460} y={220} w={1000} rotate={-1}>
               <div style={{ fontWeight: 700, fontSize: 40, color: RED }}>NEXT EPISODE</div>
-              <div style={{ fontWeight: 700, fontSize: 62, marginTop: 12 }}>
-                POV: You Quit Your Job for an $8,000 Food Truck.
-              </div>
+              <div style={{ fontWeight: 700, fontSize: 62, marginTop: 12 }}>POV: You Quit Your Job for an $8,000 Food Truck.</div>
               <div style={{ fontFamily: fonts.hand, fontSize: 56, marginTop: 10 }}>Your dad gives it six months.</div>
             </Card>
           </>
@@ -721,6 +1035,7 @@ export const Ep01Laundromat: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
 
 /* ---------- episode-specific pieces ---------- */
 
@@ -859,29 +1174,31 @@ const IdleChart: React.FC<{ at: number }> = ({ at }) => {
   );
 };
 
-const OtherTimeline: React.FC<{ r: Rel }> = ({ r }) => {
+const OtherTimeline: React.FC<{ r: Rel; dur: number }> = ({ r, dur }) => {
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ clipPath: "inset(0 50% 0 0)" }}>
-        <ShotBg bg="BG19" desaturate />
+        <AbsoluteFill style={{ filter: "grayscale(0.85) brightness(0.85)" }}>
+          <Stage3D cam={{ p: [-1, 2.4, 10], l: [-1, 1.6, -2], fov: 32, to: { p: [-1, 2.3, 9], l: [-1, 1.6, -2] } }} env="dim" dur={dur}>
+            <Laundromat state="abandoned" broken={[1, 4]} />
+          </Stage3D>
+        </AbsoluteFill>
         <Tag at={r(483.3)} x={480} y={140} text="THE OTHER TIMELINE" bg="#666" color={PAPER} size={46} />
         <Tag at={r(486.0)} x={480} y={330} text="Heater on a credit card: 24%" bg={PAPER} size={40} />
         <Tag at={r(488.6)} x={480} y={450} text="Water bill eats the profit" bg={PAPER} size={40} rotate={2} />
         <CardboardSign at={r(491.0)} x={270} y={600} text="FOR LEASE" rotate={3} scale={0.85} />
       </AbsoluteFill>
       <AbsoluteFill style={{ clipPath: "inset(0 0 0 50%)" }}>
-        <ShotBg bg="BG14" />
+        <Stage3D cam={{ p: [1, 2.4, 10], l: [1, 1.6, -2], fov: 32, to: { p: [1, 2.3, 9], l: [1, 1.6, -2] } }} env="night" dur={dur}>
+          <Laundromat state="night" spin={[5, 6, 7, 8]} />
+          <Toon who="youOwner" x={3.6} z={1.0} face={-0.3} expr="happy" />
+        </Stage3D>
         <Tag at={r(483.6)} x={1440} y={140} text="THIS ONE" bg={GREEN} color={PAPER} size={46} />
-        <Character who="youOwner" x={1440} expr="happy" />
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 957, top: 0, bottom: 0, width: 6, background: colors.ink }} />
     </AbsoluteFill>
   );
 };
-
-const ShotBg: React.FC<{ bg: string; desaturate?: boolean }> = ({ bg, desaturate }) => (
-  <Background src={`${EP}/backgrounds/${bg}.jpg`} move="in" desaturate={desaturate} />
-);
 
 const RevealTable: React.FC<{ r: Rel }> = ({ r }) => {
   const rows = [

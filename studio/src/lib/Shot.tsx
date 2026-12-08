@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
-import { Background, CameraMove } from "../components/Background";
 import { CornerBadge } from "../components/Graphics";
+import { Cam, Env, Stage3D } from "../three/Stage";
 import { sec } from "./theme";
 
 /** Converts an absolute time (seconds in the voiceover) to a frame inside the shot. */
@@ -9,32 +9,43 @@ export type Rel = (absSeconds: number) => number;
 
 /**
  * One shot of the episode, placed at absolute voiceover times.
- * Children get `r(absSeconds)` so cue times can be copied straight from the subtitles.
+ * `set` + `cast` are 3D (inside the canvas); `children` are 2D overlays on top.
  */
 export const Shot: React.FC<{
   start: number;
   end: number;
   name?: string;
-  episode: string;
-  bg?: string;
-  move?: CameraMove;
+  set?: React.ReactNode;
+  cam?: Cam;
+  env?: Env;
+  exposure?: number;
+  cast?: (r: Rel) => React.ReactNode;
   dim?: number;
   desaturate?: boolean;
   children?: (r: Rel) => React.ReactNode;
-}> = ({ start, end, name, episode, bg, move, dim, desaturate, children }) => {
+}> = ({ start, end, name, set, cam, env, exposure, cast, dim, desaturate, children }) => {
   const from = sec(start);
   const dur = Math.max(1, sec(end) - from);
+  const r: Rel = (abs) => sec(abs) - from;
   return (
-    <Sequence from={from} durationInFrames={dur} name={name ?? bg ?? "Shot"}>
+    <Sequence from={from} durationInFrames={dur} name={name ?? "Shot"} premountFor={0}>
       <FadeIn>
-        {bg ? (
-          <Background src={`${episode}/backgrounds/${bg}.jpg`} move={move} dim={dim} desaturate={desaturate} />
+        {set || cast ? (
+          <AbsoluteFill style={{ filter: desaturate ? "grayscale(0.85) brightness(0.9)" : undefined }}>
+            <Stage3D cam={cam ?? DEFAULT_CAM} env={env} dur={dur} exposure={exposure}>
+              {set}
+              {cast ? cast(r) : null}
+            </Stage3D>
+          </AbsoluteFill>
         ) : null}
-        {children ? children((abs) => sec(abs) - from) : null}
+        {dim ? <AbsoluteFill style={{ backgroundColor: `rgba(10,8,6,${dim})` }} /> : null}
+        {children ? children(r) : null}
       </FadeIn>
     </Sequence>
   );
 };
+
+export const DEFAULT_CAM: Cam = { p: [0, 2.3, 12], l: [0, 1.6, 0], fov: 30 };
 
 const FadeIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const frame = useCurrentFrame();
