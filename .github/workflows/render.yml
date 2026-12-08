@@ -8,7 +8,7 @@ on:
         required: true
         default: "EP01-Laundromat"
       mode:
-        description: "full = whole video (16 parts, one at a time, joined) · stills = PNG frames for checking · range = one frame range"
+        description: "full = whole video (16 parts, max 8 at a time, joined) · stills = PNG frames for checking · range = one frame range"
         required: true
         type: choice
         options: [full, stills, range]
@@ -49,14 +49,14 @@ jobs:
             studio/out/*.mp4
           retention-days: 7
 
-  # ---------- full video: 16 parts, rendered ONE AT A TIME (gentle on shared runners) ----------
+  # ---------- full video: 16 parts, at most 8 at a time ----------
   part:
     if: github.event.inputs.mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
       fail-fast: true
-      max-parallel: 1
+      max-parallel: 8
       matrix:
         index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     defaults: { run: { working-directory: studio } }
