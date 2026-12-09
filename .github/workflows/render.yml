@@ -11,10 +11,10 @@ on:
         description: "full = whole video (16 parts, max 8 at a time, joined) · stills = PNG frames for checking · range = one frame range"
         required: true
         type: choice
-        options: [full, stills, range]
+        options: [full, stills, range, join]
         default: full
       frames:
-        description: "stills: frame list (e.g. 300,900,1500) · range: start-end (e.g. 0-899)"
+        description: "stills: frame list (e.g. 300,900,1500) · range: start-end (e.g. 0-899) · join: run id whose parts to join"
         required: false
         default: ""
 
@@ -29,7 +29,7 @@ env:
 jobs:
   # ---------- quick checks ----------
   preview:
-    if: github.event.inputs.mode != 'full'
+    if: github.event.inputs.mode == 'stills' || github.event.inputs.mode == 'range'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     defaults: { run: { working-directory: studio } }
@@ -77,6 +77,8 @@ jobs:
 
   join:
     needs: part
+    if: always() && ((github.event.inputs.mode == 'full' && needs.part.result == 'success') || github.event.inputs.mode == 'join')
+    permissions: { actions: read, contents: read }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: studio } }
@@ -90,6 +92,8 @@ jobs:
           pattern: part-*
           path: studio/out/chunks
           merge-multiple: true
+          run-id: ${{ github.event.inputs.mode == 'join' && github.event.inputs.frames || github.run_id }}
+          github-token: ${{ github.token }}
       - run: node scripts/join.mjs "$COMP"
       - uses: actions/upload-artifact@v4
         with:
